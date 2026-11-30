@@ -1146,6 +1146,43 @@ button[type="submit"]:hover {
 
         /* ── /Landing Fees mockup ────────────────────────────────────────── */
 
+        /* ── [CAMERA ICON] Flight History + Landing Fees mockups ──────────
+           Icon + Photo/Video menu markup/inline styles come from main.js;
+           these rules only handle anchoring, the press, and show/hide. */
+        .cam-mock-icon {
+            position: relative; /* anchor for the menu, like the real one sits under the icon */
+        }
+
+        .cam-mock-icon svg {
+            transition: transform 0.15s ease;
+        }
+
+        .cam-mock-icon.pressed svg {
+            transform: scale(0.8);
+        }
+
+        .cam-mock-menu {
+            top: calc(100% + 4px); /* same 4px gap below the icon as openCameraChooser() */
+            left: 0;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none; /* decorative — visitors can't click it */
+            transition: opacity 0.15s ease, visibility 0.15s ease;
+        }
+
+        .cam-mock-menu.show {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Each row's cells keep a transform from the row-in animation, which
+           would paint later rows over the menu — lift the demo cell above them. */
+        .cam-mock-cell {
+            position: relative;
+            z-index: 2;
+        }
+        /* ── /[CAMERA ICON] ──────────────────────────────────────────────── */
+
         /* ── Noise Inquiry card mockup — mirrors real field/chip/button/
            success-banner styling from noiseinquiry.html. ────────────────── */
         .ni-mock {
@@ -1424,6 +1461,203 @@ button[type="submit"]:hover {
         }
 
         /* ── /Noise Abatement mockup ─────────────────────────────────────── */
+
+        /* ── [NA REPORT] Noise Abatement card: View in 3D button + mock PDF report ── */
+        .na-mock {
+            position: relative; /* anchor for the report overlay */
+        }
+
+        .na-mock-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .na-3d-wrap {
+            position: relative;
+            z-index: 1100; /* above Leaflet's controls, like .na-export-wrap */
+        }
+
+        /* Same look as the real page's "Open this track in 3D Airspace" button (blue outline, fills blue when pressed) */
+        .na-mock-3d {
+            font-family: "DM Sans", sans-serif;
+            font-size: 11.5px;
+            font-weight: 600;
+            padding: 6px 13px;
+            border: 1px solid #0057ff;
+            border-radius: 6px;
+            background: #fff;
+            color: #0057ff;
+            opacity: 0.4;
+            pointer-events: none;
+            transition: opacity 0.3s ease, transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+        }
+
+        .na-mock-3d.ready {
+            opacity: 1;
+        }
+
+        .na-mock-3d.pressed {
+            transform: scale(0.94);
+            background: #0057ff;
+            color: #fff;
+        }
+
+        .na-3d-toast {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            right: 0;
+            white-space: nowrap;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 11px;
+            border-radius: 99px;
+            background: #e0ebff;
+            color: #0040cc;
+            opacity: 0;
+            transform: translateY(4px);
+            transition: opacity 0.25s ease, transform 0.25s ease;
+            pointer-events: none;
+        }
+
+        .na-3d-toast.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Report overlay: dims the card, page slides up into the middle */
+        .na-report-backdrop {
+            position: absolute;
+            inset: 0;
+            z-index: 1200; /* above the map and the bottom bar */
+            background: rgba(15, 23, 42, 0.35);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
+
+        .na-report-backdrop.show {
+            opacity: 1;
+        }
+
+        /* The page is laid out at 420 × 594 (A4) and scaled to the card by the script (--na-report-scale) */
+        .na-report-page {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 420px;
+            height: 594px;
+            box-sizing: border-box;
+            background: #fff;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+            font-family: Helvetica, Arial, sans-serif; /* the real PDF uses Helvetica */
+            color: #000;
+            overflow: hidden;
+            transform: translate(-50%, calc(-50% + 60px)) scale(var(--na-report-scale, 0.5));
+            transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        .na-report-backdrop.show .na-report-page {
+            transform: translate(-50%, -50%) scale(var(--na-report-scale, 0.5));
+        }
+
+        .na-report-header {
+            height: 52px;
+            padding: 0 30px;
+            background: rgb(0, 87, 255);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .na-report-title {
+            font-size: 16px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .na-report-generated {
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .na-report-body {
+            padding: 14px 30px 0;
+        }
+
+        .na-report-heading {
+            font-size: 15px;
+            font-weight: 700;
+            margin: 14px 0 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgb(200, 200, 200);
+        }
+
+        .na-report-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            align-items: center;
+            height: 24px;
+            padding: 0 4px;
+            font-size: 13px;
+        }
+
+        .na-report-row:nth-child(odd) {
+            background: rgb(248, 249, 250);
+        }
+
+        .na-report-row span:first-child {
+            font-weight: 700;
+            color: rgb(80, 80, 80);
+        }
+
+        .na-report-map {
+            position: relative;
+            width: 360px;
+            overflow: hidden;
+            background: #e8e8e8;
+        }
+
+        .na-report-key {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 4px 10px;
+            margin-top: 10px;
+            font-size: 10px;
+        }
+
+        .na-report-key strong {
+            color: rgb(80, 80, 80);
+        }
+
+        .na-report-key i {
+            display: inline-block;
+            width: 14px;
+            height: 8px;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+
+        .na-report-footer {
+            position: absolute;
+            left: 30px;
+            right: 30px;
+            bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 8px;
+            color: rgb(150, 150, 150);
+        }
+
+        .na-report-footer span:last-child {
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+        /* ── /[NA REPORT] ─────────────────────────────────────────────────── */
 
         /* Placeholder shown for cards that don't have real footage yet —
            swap the inner <div class="feature-placeholder"> for a real
@@ -1918,3 +2152,373 @@ button[type="submit"]:hover {
     margin: 0 auto;
 }
 /* ══ /NEW: DOT Partnership section ════════════════════════════════════ */
+/* ══ [3D AIRSPACE] Feature card preview (index.html) ═════════════════════
+   Everything here is prefixed a3m- so none of it touches 3Dairspace.html,
+   which also loads this stylesheet. Overlay sizes match 3Dairspace.html;
+   the script scales the whole overlay layer (.a3m-ui) down to the card. */
+.a3m-mock {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: linear-gradient(180deg, #5a83b4 0%, #93b2d0 42%, #b7c9da 70%); /* sky; bottom colour = the haze in the script */
+    font-family: "DM Sans", sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.a3m-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+.a3m-ui {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    pointer-events: none;
+}
+
+.a3m-labels {
+    position: absolute;
+    inset: 0;
+}
+
+/* Aircraft labels — registration + altitude, like the real page's Cesium labels */
+.a3m-label {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 3px 7px;
+    white-space: nowrap;
+    text-align: center;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font: 600 12px/1.25 "DM Sans", sans-serif;
+}
+
+.a3m-status {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font: 500 13px "DM Sans", sans-serif;
+}
+
+.a3m-legend {
+    position: absolute;
+    top: 50px;
+    left: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font: 500 12px "DM Sans", sans-serif;
+}
+
+.a3m-legend .a3m-swatch {
+    display: inline-block;
+    width: 18px;
+    height: 4px;
+    border-radius: 2px;
+    margin-right: 5px;
+    vertical-align: middle;
+}
+
+/* Info panel — Cesium's info box with the real page's [COMPACT INFO] sizes */
+.a3m-infobox {
+    position: absolute;
+    top: 48px;
+    right: 0;
+    width: 240px;
+    background: rgba(38, 38, 38, 0.95);
+    color: #edffff;
+    border: 1px solid #444;
+    border-right: none;
+    border-top-left-radius: 7px;
+    border-bottom-left-radius: 7px;
+    box-shadow: 0 0 10px 1px #000;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: opacity 0.2s ease-in, transform 0.2s ease-in;
+}
+
+.a3m-infobox.a3m-show {
+    opacity: 1;
+    transform: translateX(0);
+    transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+}
+
+.a3m-infobox-title {
+    position: relative;
+    height: 16px;
+    padding: 5px 28px;
+    background: #545454;
+    border-top-left-radius: 7px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font: 600 13px/16px "DM Sans", sans-serif;
+}
+
+.a3m-infobox-close {
+    position: absolute;
+    top: 4px;
+    right: 9px;
+    font: 400 17px/1 Arial, sans-serif;
+}
+
+.a3m-infobox-desc {
+    padding: 4px 6px;
+}
+
+.a3m-infobox-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.a3m-infobox-table tr:nth-child(odd) {
+    background: rgba(84, 84, 84, 0.8);
+}
+
+.a3m-infobox-table th,
+.a3m-infobox-table td {
+    padding: 2px 6px;
+    font-size: 12px;
+    line-height: 1.35;
+    font-weight: normal;
+    text-align: left;
+}
+
+.a3m-infobox-table th {
+    white-space: nowrap;
+    color: #b8c4c4;
+}
+
+/* View-button bar — same layout as the real page's #a3d-viewbar, 40px buttons instead of 46px */
+.a3m-viewbar {
+    position: absolute;
+    left: 50%;
+    bottom: 22px;
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 8px 18px;
+    width: max-content;
+    max-width: calc(100% - 40px);
+    box-sizing: border-box;
+    padding: 10px 14px 8px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.62);
+    color: #fff;
+    font: 500 12px "DM Sans", sans-serif;
+}
+
+.a3m-vb-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.a3m-vb-row {
+    display: flex;
+    gap: 5px;
+}
+
+.a3m-vb-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    box-sizing: border-box;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font: 600 13px "DM Sans", sans-serif;
+    line-height: 1;
+    transition: background 0.12s ease, border-color 0.12s ease, opacity 0.2s ease;
+}
+
+.a3m-vb-btn.a3m-vb-wide {
+    width: auto;
+    min-width: 40px;
+    padding: 0 12px;
+}
+
+.a3m-vb-btn.a3m-vb-on {
+    background: #0057ff;
+    border-color: #0057ff;
+}
+
+.a3m-vb-btn.a3m-vb-off {
+    opacity: 0.3;
+}
+
+.a3m-vb-btn svg {
+    width: 22px;
+    height: 22px;
+}
+
+.a3m-vb-label {
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    opacity: 0.9;
+}
+
+/* "Stop following" — shown only while an aircraft is followed, as on the real page */
+.a3m-vb-btn.a3m-vb-stop {
+    display: none;
+    background: #fff;
+    border-color: #fff;
+    color: #111;
+}
+
+.a3m-vb-btn.a3m-vb-stop.a3m-vb-on {
+    background: #e6e6e6;
+    border-color: #e6e6e6;
+}
+
+.a3m-mock.a3m-following .a3m-vb-stop {
+    display: flex;
+}
+
+.a3m-credit {
+    position: absolute;
+    right: 6px;
+    bottom: 3px;
+    font-size: 7px;
+    color: rgba(255, 255, 255, 0.8);
+    text-shadow: 0 0 2px rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+}
+
+/* Demo cursor + click ripple */
+.a3m-cursor {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 18px;
+    height: 18px;
+    margin: -2px 0 0 -3px; /* arrow tip sits on the point */
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+    z-index: 5;
+    filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45));
+}
+
+.a3m-cursor svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: 3px 2px;
+    transition: transform 0.1s ease;
+}
+
+.a3m-cursor.a3m-show {
+    opacity: 1;
+}
+
+.a3m-cursor.a3m-press svg {
+    transform: scale(0.85);
+}
+
+.a3m-ripple {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    box-sizing: border-box;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 4;
+}
+
+.a3m-ripple.a3m-go {
+    animation: a3mRipple 0.5s ease-out;
+}
+
+@keyframes a3mRipple {
+    from { opacity: 0.9; transform: scale(0.3); }
+    to   { opacity: 0;   transform: scale(1.4); }
+}
+/* ══ /[3D AIRSPACE] Feature card preview ═════════════════════════════════ */
+
+/* ══ [NA ADDRESS] Noise Abatement card: report address pin + closest-pass label ═══
+   Same look as .na-addr-pin / .na-addr-label on noiseabatement.html, renamed so
+   nothing here changes that page (it also loads this stylesheet), and sized for the card. */
+.na-mock-addr-pin {
+    width: 14px;
+    height: 14px;
+    box-sizing: border-box;
+    border-radius: 50%;
+    background: #7c3aed;
+    border: 2.5px solid #fff;
+    box-shadow: 0 0 0 1.5px #7c3aed, 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+
+.leaflet-tooltip.na-mock-addr-label {
+    background: #fff;
+    border: 1px solid #7c3aed;
+    color: #4c1d95;
+    font: 600 10px "DM Sans", sans-serif;
+    padding: 3px 6px;
+}
+
+/* the report now has 8 rows: slightly shorter rows so the page still fits; a long address may take two lines */
+.na-report-row {
+    height: auto;
+    min-height: 19px;
+    padding: 2px 4px;
+    box-sizing: border-box;
+    line-height: 1.25;
+    font-size: 12px;
+}
+
+.na-report-heading {
+    margin-top: 10px;
+}
+
+.na-report-map {
+    width: 340px; /* matches NA_REPORT_MAP_W in the script */
+}
+/* longer status text: it shortens with "…" instead of squeezing the two buttons on narrow cards */
+.na-mock-meta {
+    flex: 1;
+    min-width: 0;
+    margin-right: 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.na-mock-actions {
+    flex-shrink: 0;
+}
+
+.na-mock-export,
+.na-mock-3d {
+    white-space: nowrap;
+}
+/* ══ /[NA ADDRESS] ═══════════════════════════════════════════════════════ */

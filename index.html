@@ -62,7 +62,7 @@
 
             <div class="hero-section-text">
                 <h1>Live Video, Recorded Activity, Operations Data and Reports </h1>
-                <p id="intro-text">FlightLevel Technologies is built to give airport leadership a comprehensive and actionable understanding of their airport network.</p>
+                <p id="intro-text">Runway Vision is built to give airport leadership a comprehensive and actionable understanding of their airport network.</p>
 
                 <nav class="hero-nav">
                     <a href="#overview">Overview</a>
@@ -79,7 +79,7 @@
 
             <div class="dot-header">
                 <div class="dot-header-text">
-                    <p class="dot-statement">FlightLevel Technologies has partnered with the U.S. Department of Transportation to deploy its systems across municipal, regional and international airports in five states.</h2>
+                    <p class="dot-statement">FlightLevel Technologies has partnered with the U.S. Department of Transportation to deploy Runway Vision across municipal, regional and international airports in five states.</h2>
                     <p class="dot-sub">Trusted by airports of every size, nationwide.</p>
                 </div>
 
@@ -278,6 +278,7 @@
                     <h2>Flight History</h2>
                     <ul class="features-list">
                         <li>Historical event records updated in real-time</li>
+                        <li>View a photo and video of every operation</li>
                         <li>Take control of your data by exporting it as a CSV file</li>
                         <li>Switch between different airports in your network</li>
                     </ul>
@@ -436,9 +437,10 @@
                     <h2>Landing Fee Management</h2>
                     <ul class="features-list">
                         <li>Automatic detection of transient landings</li>
+                        <li>Photo and video evidence of every billable landing</li>
                         <li>Aircraft classification by ICAO type code</li>
                         <li>Adaptable to your network's fee schedule</li>
-                        <li>Link to every plane's registration for quick billing address lookup</li>
+                        <li>Link to every plane's registration and pilot contact information for easy billing</li>
                     </ul>
                     <a class="feature-link" href="landingfees.html">View Landing Fees</a>
                 </div>
@@ -471,7 +473,133 @@
                 </div>
             </div>
 
-            <!-- 5 · Noise Inquiry -->
+            <!-- 5 · Noise Abatement -->
+            <div class="feature-card">
+                <div class="feature-text">
+                    <span class="feature-tag">Community Relations</span>
+                    <h2>Noise Abatement</h2>
+                    <ul class="features-list">
+                        <li>Visualize flight tracks within a set radius of the airport</li>
+                        <li>Altitude-colored flight paths for easy analysis</li>
+                        <li>Review historical tracks by date, registration, or proximity to a selected address or pin on the map</li>
+                        <li>Export flight track reports as a PDF or click to view in 3D</li>
+                    </ul>
+                    <a class="feature-link" href="noiseabatement.html">Open Noise Abatement</a>
+                </div>
+
+                <div class="feature-graphic">
+                    <div class="na-mock" id="naMock">
+
+                        <div class="na-mock-map">
+                            <div id="naLeafletMap" class="na-leaflet-map"></div>
+
+                            <svg class="na-track-overlay" viewBox="0 0 300 180" preserveAspectRatio="none">
+                                <path class="na-seg" pathLength="1" d="M115,20 Q130,33 140,45" stroke="#3b82f6" />
+                                <path class="na-seg" pathLength="1" d="M140,45 Q148,55 153,63" stroke="#22c55e" />
+                                <path class="na-seg" pathLength="1" d="M153,63 Q160,70 168,75" stroke="#84cc16" />
+                                <path class="na-seg" pathLength="1" d="M168,75 Q178,80 173,88" stroke="#f59e0b" />
+                                <path class="na-seg" pathLength="1" d="M173,88 Q163,94 150,90" stroke="#dc2626" />
+                                <path class="na-seg" pathLength="1" d="M150,90 L150,90" stroke="#dc2626" />
+
+                                <circle class="na-dot na-dot-start" id="naDotStart" cx="115" cy="20" r="4.5" />
+                                <circle class="na-dot na-dot-end" id="naDotEnd" cx="150" cy="90" r="4.5" />
+                            </svg>
+                        </div>
+
+                        <div class="na-mock-bottom">
+                            <span class="na-mock-meta" id="naMeta">Loading track…</span>
+                            <!-- [NA REPORT] Export PDF and the new View in 3D button side by side -->
+                            <div class="na-mock-actions">
+                                <div class="na-export-wrap">
+                                    <button class="na-mock-export" id="naExportBtn">⬇ Export PDF</button>
+                                    <span class="na-report-toast" id="naReportToast">Report Generated ✓</span>
+                                </div>
+                                <div class="na-3d-wrap">
+                                    <button class="na-mock-3d" id="na3dBtn">View in 3D</button>
+                                    <span class="na-3d-toast" id="na3dToast">Opening in 3D Airspace…</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- [NA REPORT] mock PDF report (layout from exportPDF() in noiseabatement.html).
+                             The map image is copied from this card's own map and drawn track when Export PDF is pressed. -->
+                        <div class="na-report-backdrop" id="naReportBackdrop">
+                            <div class="na-report-page" id="naReportPage">
+                                <div class="na-report-header">
+                                    <span class="na-report-title">Noise Abatement · Flight Track Report</span>
+                                    <span class="na-report-generated">Generated: Aug 21, 2026, 2:41 PM</span>
+                                </div>
+                                <div class="na-report-body">
+                                    <div class="na-report-heading">Flight Information</div>
+                                    <div class="na-report-rows">
+                                        <div class="na-report-row"><span>AAC/ADG</span><span>A-II</span></div>
+                                        <div class="na-report-row"><span>Duration</span><span>2m 14s</span></div>
+                                        <div class="na-report-row"><span>Min Altitude</span><span>165 ft MSL</span></div>
+                                        <div class="na-report-row"><span>Max Altitude</span><span>3,800 ft MSL</span></div>
+                                        <div class="na-report-row"><span>Max Groundspeed</span><span>165 kt</span></div>
+                                        <!-- [NA ADDRESS] rows the real report adds when a report address is pinned -->
+                                        <div class="na-report-row"><span>Report Location</span><span>18 Willow Bend Rd, Wappingers Falls, NY</span></div>
+                                        <div class="na-report-row"><span>Closest Pass</span><span>0.31 mi at 2:14:41 PM</span></div>
+                                        <div class="na-report-row"><span>Height Above Location</span><span>540 ft (ground 180 ft MSL)</span></div>
+                                    </div>
+                                    <div class="na-report-heading">Flight Track</div>
+                                    <div class="na-report-map" id="naReportMap"></div>
+                                    <div class="na-report-key">
+                                        <strong>Altitude Key (ft MSL):</strong>
+                                        <span><i style="background:rgb(220,38,38)"></i>&lt; 500</span>
+                                        <span><i style="background:rgb(245,158,11)"></i>500 – 1,000</span>
+                                        <span><i style="background:rgb(132,204,22)"></i>1,000 – 2,000</span>
+                                        <span><i style="background:rgb(34,197,94)"></i>2,000 – 3,500</span>
+                                        <span><i style="background:rgb(59,130,246)"></i>&gt; 3,500</span>
+                                    </div>
+                                </div>
+                                <div class="na-report-footer">
+                                    <span>Source: ADS-B via on-field receiver · FlightLevel Technologies · For informational purposes only</span>
+                                    <span>Page 1 of 1</span>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- 6 · 3D Airspace  [3D AIRSPACE] — preview is drawn by the
+                 [3D AIRSPACE] script at the bottom of this file -->
+            <div class="feature-card">
+                <div class="feature-text">
+                    <span class="feature-tag">3D Visualization</span>
+                    <h2>3D Airspace</h2>
+                    <ul class="features-list">
+                        <li>Live and historic traffic visualized in 3D</li>
+                        <li>Intuitive controls for navigating the 3D environment</li>
+                        <li>Track and follow individual aircraft</li>
+                        <li>Historical search by registration or time window</li>
+                    </ul>
+                    <a class="feature-link" href="3Dairspace.html">Open 3D Airspace</a>
+                </div>
+
+                <div class="feature-graphic">
+                    <div class="a3m-mock" id="a3mMock">
+                        <canvas class="a3m-canvas" id="a3mCanvas"></canvas>
+                        <div class="a3m-ui" id="a3mUi">
+                            <div class="a3m-labels" id="a3mLabels"></div>
+                            <div class="a3m-status" id="a3mStatus">Connecting…</div>
+                            <div class="a3m-legend" id="a3mLegend"></div>
+                            <div class="a3m-infobox" id="a3mInfo">
+                                <div class="a3m-infobox-title"><span id="a3mInfoTitle"></span><span class="a3m-infobox-close">×</span></div>
+                                <div class="a3m-infobox-desc"><table class="a3m-infobox-table"><tbody id="a3mInfoRows"></tbody></table></div>
+                            </div>
+                            <div class="a3m-viewbar" id="a3mViewbar"></div>
+                        </div>
+                        <div class="a3m-credit">Imagery: USDA, USGS The National Map</div>
+                        <div class="a3m-ripple" id="a3mRipple"></div>
+                        <div class="a3m-cursor" id="a3mCursor"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 2 L3 15.5 L6.6 12.2 L9 17 L11.2 16 L8.9 11.3 L13.8 11.1 Z" fill="#111" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/></svg></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 7 · Noise Inquiry -->
             <div class="feature-card">
                 <div class="feature-text">
                     <span class="feature-tag">Community Relations</span>
@@ -531,51 +659,6 @@
                         <div class="ni-mock-success" id="niSuccess">
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M8 12l3 3 5-6"></path></svg>
                             <span>Your inquiry was submitted successfully. We'll follow up if we need more information.</span>
-                        </div>
-
-                    </div>
-                </div>
-            </div>
-
-            <!-- 6 · Noise Abatement -->
-            <div class="feature-card">
-                <div class="feature-text">
-                    <span class="feature-tag">Community Relations</span>
-                    <h2>Noise Abatement</h2>
-                    <ul class="features-list">
-                        <li>Visualize flight tracks within a set radius of the airport</li>
-                        <li>Altitude-colored flight paths for easy analysis</li>
-                        <li>Review historical tracks by date and aircraft</li>
-                        <li>Export flight track reports as a PDF</li>
-                    </ul>
-                    <a class="feature-link" href="noiseabatement.html">Open Noise Abatement</a>
-                </div>
-
-                <div class="feature-graphic">
-                    <div class="na-mock" id="naMock">
-
-                        <div class="na-mock-map">
-                            <div id="naLeafletMap" class="na-leaflet-map"></div>
-
-                            <svg class="na-track-overlay" viewBox="0 0 300 180" preserveAspectRatio="none">
-                                <path class="na-seg" pathLength="1" d="M115,20 Q130,33 140,45" stroke="#3b82f6" />
-                                <path class="na-seg" pathLength="1" d="M140,45 Q148,55 153,63" stroke="#22c55e" />
-                                <path class="na-seg" pathLength="1" d="M153,63 Q160,70 168,75" stroke="#84cc16" />
-                                <path class="na-seg" pathLength="1" d="M168,75 Q178,80 173,88" stroke="#f59e0b" />
-                                <path class="na-seg" pathLength="1" d="M173,88 Q163,94 150,90" stroke="#dc2626" />
-                                <path class="na-seg" pathLength="1" d="M150,90 L150,90" stroke="#dc2626" />
-
-                                <circle class="na-dot na-dot-start" id="naDotStart" cx="115" cy="20" r="4.5" />
-                                <circle class="na-dot na-dot-end" id="naDotEnd" cx="150" cy="90" r="4.5" />
-                            </svg>
-                        </div>
-
-                        <div class="na-mock-bottom">
-                            <span class="na-mock-meta" id="naMeta">Loading track…</span>
-                            <div class="na-export-wrap">
-                                <button class="na-mock-export" id="naExportBtn">⬇ Export PDF</button>
-                                <span class="na-report-toast" id="naReportToast">Report Generated ✓</span>
-                            </div>
                         </div>
 
                     </div>
@@ -734,6 +817,27 @@
             }
             // ── /Hero takeoff video ────────────────────────────────────
 
+            // ── [CAMERA ICON] Shared by the Flight History + Landing Fees
+            //    mockups. Icon SVG/inline styles copied from cameraIconHtml()
+            //    in main.js; Photo/Video menu copied from openCameraChooser().
+            //    Uses a <span> (not an <a> inside [data-camera-slot]) so
+            //    main.js's real document-level click handler never picks it up.
+            const CAM_MOCK_DEMO_ROW = 1; // 0-based → the 2nd row gets "clicked"
+
+            const camMockIconHtml = (isDemo) => `<span class="cam-mock-icon${isDemo ? " cam-demo" : ""}" style="text-decoration:none;font-size:11px;color:#0057ff;margin-left:4px;"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0057ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M3 7h3l2-3h8l2 3h3v13H3z"></path><circle cx="12" cy="13" r="4"></circle></svg>${isDemo ? `<div class="cam-mock-menu" style="position:absolute;z-index:9999;display:flex;flex-direction:column;background:#fff;border:1px solid #d0d7e2;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,0.15);padding:4px;min-width:90px;"><button type="button" tabindex="-1" style="background:none;border:none;padding:6px 12px;text-align:left;font-size:12px;color:#222;border-radius:4px;">Photo</button><button type="button" tabindex="-1" style="background:none;border:none;padding:6px 12px;text-align:left;font-size:12px;color:#222;border-radius:4px;">Video</button></div>` : ""}</span>`;
+
+            // Press the demo row's icon, open the menu, hold, close.
+            // Timers go into the caller's own timeout array so they're
+            // cleared with everything else when the card leaves view.
+            const camMockClick = (tbody, timeouts, at) => {
+                const icon = () => tbody.querySelector(".cam-mock-icon.cam-demo");
+                timeouts.push(setTimeout(() => icon() && icon().classList.add("pressed"), at));
+                timeouts.push(setTimeout(() => icon() && icon().classList.remove("pressed"), at + 200));
+                timeouts.push(setTimeout(() => icon() && icon().querySelector(".cam-mock-menu").classList.add("show"), at + 250));
+                timeouts.push(setTimeout(() => icon() && icon().querySelector(".cam-mock-menu").classList.remove("show"), at + 1750));
+            };
+            // ── /[CAMERA ICON] shared helpers ─────────────────────────────
+
             // ── Flight History card mockup — animated table fill + CSV
             //    export loop, matching the real page's columns/badges. ──
             const fhMock = document.getElementById("fhMock");
@@ -776,7 +880,7 @@
                             tr.innerHTML = `
                                 <td style="animation-delay:0s">${r.date}</td>
                                 <td style="animation-delay:0s">${r.time}</td>
-                                <td style="animation-delay:0s">${r.reg}</td>
+                                <td style="animation-delay:0s"${i === CAM_MOCK_DEMO_ROW ? ' class="cam-mock-cell"' : ""}>${r.reg}${camMockIconHtml(i === CAM_MOCK_DEMO_ROW)}</td>
                                 <td style="animation-delay:0s"><span class="fh-badge fh-badge-${r.badge}">${r.event}</span></td>
                             `;
                             fhTbody.appendChild(tr);
@@ -785,7 +889,11 @@
                         fhTimeouts.push(t);
                     });
 
-                    const pressTime = fhRows.length * 450 + 700;
+                    // [CAMERA ICON] camera click runs first; export press moved after it
+                    const camTime = fhRows.length * 450 + 500;
+                    camMockClick(fhTbody, fhTimeouts, camTime);
+
+                    const pressTime = camTime + 2200;
                     fhTimeouts.push(setTimeout(() => {
                         fhExportBtn.classList.add("pressed");
                     }, pressTime));
@@ -906,7 +1014,7 @@
                             const tr = document.createElement("tr");
                             tr.innerHTML = `
                                 <td>${r.time}</td>
-                                <td>${r.reg} <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0057ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg></td>
+                                <td${i === CAM_MOCK_DEMO_ROW ? ' class="cam-mock-cell"' : ""}>${r.reg} <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#0057ff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>${camMockIconHtml(i === CAM_MOCK_DEMO_ROW)}</td>
                                 <td>${r.icao}</td>
                                 <td><span class="lf-fee-amount">$${r.fee.toFixed(2)}</span></td>
                             `;
@@ -918,7 +1026,11 @@
                         lfTimeouts.push(t);
                     });
 
-                    const pressTime = lfRows.length * 450 + 700;
+                    // [CAMERA ICON] camera click runs first; export press moved after it
+                    const camTime = lfRows.length * 450 + 500;
+                    camMockClick(lfTbody, lfTimeouts, camTime);
+
+                    const pressTime = camTime + 2200;
                     lfTimeouts.push(setTimeout(() => {
                         lfExportBtn.classList.add("pressed");
                     }, pressTime));
@@ -1065,6 +1177,87 @@
                 const naSegs = naMock.querySelectorAll(".na-seg");
                 const naDotStart = document.getElementById("naDotStart");
                 const naDotEnd = document.getElementById("naDotEnd");
+                // [NA REPORT]
+                const na3dBtn = document.getElementById("na3dBtn");
+                const na3dToast = document.getElementById("na3dToast");
+                const naReportBackdrop = document.getElementById("naReportBackdrop");
+                const naReportPage = document.getElementById("naReportPage");
+                const naReportMap = document.getElementById("naReportMap");
+                const NA_REPORT_MAP_W = 340;   // map width inside the report page (page is laid out 420 × 594, A4) — [NA ADDRESS] was 360, to fit the address rows
+
+                // Copies this card's map and drawn track into the report, then sizes the page to fit the card
+                const naFillReport = () => {
+                    const src = naMock.querySelector(".na-mock-map");
+                    const mw = src.clientWidth, mh = src.clientHeight;
+                    if (!mw || !mh) return;
+                    const copy = src.cloneNode(true);
+                    copy.querySelectorAll("[id]").forEach((el) => el.removeAttribute("id"));   // no duplicate ids on the page
+                    copy.style.cssText = `position:absolute;left:0;top:0;width:${mw}px;height:${mh}px;flex:none;transform:scale(${NA_REPORT_MAP_W / mw});transform-origin:0 0;`;
+                    naReportMap.innerHTML = "";
+                    naReportMap.style.height = `${(NA_REPORT_MAP_W * mh) / mw}px`;
+                    naReportMap.appendChild(copy);
+                    naReportPage.style.setProperty("--na-report-scale", (naMock.clientHeight * 0.92) / 594);
+                };
+                // [/NA REPORT]
+
+                // [NA ADDRESS] Made-up report address near the track: purple pin + 0.5 mi radius before the track
+                // draws, then the dashed line and label to the closest pass once it has. Same colours and wording
+                // as the address lookup on noiseabatement.html; drawn as real Leaflet layers on this card's map.
+                const NA_ADDR = {
+                    short: "18 Willow Bend Rd",
+                    radiusMi: 0.5,
+                    at: 0.75,          // closest pass: this far along the drawn descent (in the orange band)
+                    offsetM: 500,      // pin sits this far (~0.31 mi) to the side of the track there
+                    passText: "Closest pass: 0.31 mi · 540 ft above · 2:14:41 PM"
+                };
+                let naAddrPinLayer = null, naAddrPassLayer = null, naAddrPinOn = false, naAddrPassOn = false;
+
+                const naAddrShow = (pinOn, passOn) => {
+                    naAddrPinOn = pinOn; naAddrPassOn = passOn;
+                    if (!naMap) return;
+                    [[naAddrPinLayer, pinOn], [naAddrPassLayer, passOn]].forEach(([layer, on]) => {
+                        if (!layer) return;
+                        if (on && !naMap.hasLayer(layer)) layer.addTo(naMap);
+                        if (!on && naMap.hasLayer(layer)) layer.remove();
+                    });
+                };
+
+                // Called from alignTrackToRunway with three points on the drawn curve (viewBox units)
+                const naAddrLayout = (vbP, vbA, vbB, vbStart, vbEnd, size) => {
+                    const toPx = ([x, y]) => L.point((x / 300) * size.x, (y / 180) * size.y);
+                    const p = toPx(vbP), a = toPx(vbA), b = toPx(vbB);
+                    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+                    const perp = L.point(-(b.y - a.y) / len, (b.x - a.x) / len);
+                    const mPerPx = naMap.distance(naMap.containerPointToLatLng([0, 0]), naMap.containerPointToLatLng([100, 0])) / 100;
+                    const off = perp.multiplyBy(NA_ADDR.offsetM / mPerPx);
+                    // pin on the outside of the bend (away from the middle of the start→end line), so it stays clear of the track
+                    const s0 = toPx(vbStart), s1 = toPx(vbEnd), mid = L.point((s0.x + s1.x) / 2, (s0.y + s1.y) / 2);
+                    const c1 = p.add(off), c2 = p.subtract(off);
+                    const pinPx = c1.distanceTo(mid) >= c2.distanceTo(mid) ? c1 : c2;
+                    const pinLL = naMap.containerPointToLatLng(pinPx);
+                    const passLL = naMap.containerPointToLatLng(p);
+                    // label beside the closest pass, on the opposite side from the pin (more room there)
+                    const right = pinPx.x < p.x;
+                    let labelDir = right ? "right" : "left", labelOffset = [right ? 8 : -8, 0];
+                    const labelW = NA_ADDR.passText.length * 4.7 + 14;   // about how wide the label is
+                    if ((right ? size.x - p.x : p.x) < labelW + 10) { labelDir = "bottom"; labelOffset = [0, 8]; }   // narrow card: below instead
+                    const purple = "#7c3aed";
+
+                    if (naAddrPinLayer) naAddrPinLayer.remove();
+                    if (naAddrPassLayer) naAddrPassLayer.remove();
+                    naAddrPinLayer = L.layerGroup([
+                        L.circle(pinLL, { radius: NA_ADDR.radiusMi * 1609.344, color: purple, weight: 1.5, fillColor: purple, fillOpacity: 0.05, dashArray: "4,4", interactive: false }),
+                        L.marker(pinLL, { interactive: false, keyboard: false,
+                            icon: L.divIcon({ className: "", html: '<div class="na-mock-addr-pin"></div>', iconSize: [14, 14], iconAnchor: [7, 7] }) })
+                    ]);
+                    naAddrPassLayer = L.layerGroup([
+                        L.polyline([pinLL, passLL], { color: purple, weight: 2, dashArray: "6,5", interactive: false }),
+                        L.circleMarker(passLL, { radius: 4, color: "#fff", weight: 2, fillColor: purple, fillOpacity: 1, interactive: false })
+                            .bindTooltip(NA_ADDR.passText, { permanent: true, direction: labelDir, offset: labelOffset, className: "na-mock-addr-label" })
+                    ]);
+                    naAddrShow(naAddrPinOn, naAddrPassOn);
+                };
+                // [/NA ADDRESS]
 
                 let naMap = null;
                 let naTimeouts = [];
@@ -1162,6 +1355,9 @@
                         naDotStart.setAttribute("cy", start[1]);
                         naDotEnd.setAttribute("cx", rwy6[0]);
                         naDotEnd.setAttribute("cy", rwy6[1]);
+
+                        // [NA ADDRESS] place the pin beside the curve, and the closest pass on it
+                        naAddrLayout(quadPoint(NA_ADDR.at), quadPoint(NA_ADDR.at - 0.02), quadPoint(NA_ADDR.at + 0.02), start, end, size);
                     };
 
                     setTimeout(alignTrackToRunway, 80);
@@ -1174,10 +1370,15 @@
                     naDotEnd.classList.remove("show");
                     naExportBtn.classList.remove("ready", "pressed");
                     naReportToast.classList.remove("show");
+                    na3dBtn.classList.remove("ready", "pressed");          // [NA REPORT]
+                    naAddrShow(false, false);                             // [NA ADDRESS]
+                    na3dToast.classList.remove("show");                   // [NA REPORT]
+                    naReportBackdrop.classList.remove("show");            // [NA REPORT]
                     naMeta.textContent = "Loading track…";
                     void naMock.offsetWidth;
 
                     naTimeouts.push(setTimeout(() => naDotStart.classList.add("show"), 150));
+                    naTimeouts.push(setTimeout(() => naAddrShow(true, false), 150));   // [NA ADDRESS] pin and radius first
 
                     naSegs.forEach((seg, i) => {
                         const t = setTimeout(() => {
@@ -1189,17 +1390,30 @@
                     const segsDoneTime = 300 + naSegs.length * 450 + 200;
                     naTimeouts.push(setTimeout(() => {
                         naDotEnd.classList.add("show");
-                        naMeta.textContent = "Track 1 of 1 · 2m 14s";
+                        naMeta.textContent = `${NA_ADDR.short} · 1 track passed within ${NA_ADDR.radiusMi} mi`;   // [NA ADDRESS] was "Track 1 of 1 · 2m 14s"
+                        naAddrShow(true, true);   // [NA ADDRESS] closest pass
                         naExportBtn.classList.add("ready");
+                        na3dBtn.classList.add("ready");   // [NA REPORT] shown once a track is open, like the real page
                     }, segsDoneTime));
 
-                    const pressTime = segsDoneTime + 900;
+                    const pressTime = segsDoneTime + 1800;   // [NA ADDRESS] was + 900, time to read the closest pass
                     naTimeouts.push(setTimeout(() => naExportBtn.classList.add("pressed"), pressTime));
                     naTimeouts.push(setTimeout(() => naExportBtn.classList.remove("pressed"), pressTime + 220));
                     naTimeouts.push(setTimeout(() => naReportToast.classList.add("show"), pressTime + 350));
                     naTimeouts.push(setTimeout(() => naReportToast.classList.remove("show"), pressTime + 1600));
 
-                    const cycleLength = pressTime + 2000;
+                    // [NA REPORT] the generated report slides up over the card, holds, then goes away
+                    naTimeouts.push(setTimeout(() => { naFillReport(); naReportBackdrop.classList.add("show"); }, pressTime + 550));
+                    naTimeouts.push(setTimeout(() => naReportBackdrop.classList.remove("show"), pressTime + 3900));
+
+                    // [NA REPORT] then View in 3D is pressed
+                    const press3d = pressTime + 4600;
+                    naTimeouts.push(setTimeout(() => na3dBtn.classList.add("pressed"), press3d));
+                    naTimeouts.push(setTimeout(() => na3dBtn.classList.remove("pressed"), press3d + 220));
+                    naTimeouts.push(setTimeout(() => na3dToast.classList.add("show"), press3d + 350));
+                    naTimeouts.push(setTimeout(() => na3dToast.classList.remove("show"), press3d + 1700));
+
+                    const cycleLength = press3d + 2100;   // [NA REPORT] was pressTime + 2000
                     naLoopTimeout = setTimeout(naRunCycle, cycleLength);
                 };
 
@@ -1409,6 +1623,849 @@
         });
     </script>
     <!-- ══ /NEW: DOT Partnership map ════════════════════════════════════ -->
+
+    <!-- ══ [3D AIRSPACE] Feature card preview ═══════════════════════════
+         A small live 3D scene styled like 3Dairspace.html: the same USGS
+         imagery tiles, the same yellow low-poly aircraft (buildModel()
+         copied from 3Dairspace.html), altitude-coloured trails with the
+         shaded curtain, dashed drop lines, labels, the compact info panel
+         and the view-button bar. The flights are made up for the preview.
+         Loop: overview → click an aircraft → Rotate / View angle / Zoom →
+         Stop following → Reset. three.js loads only when the card nears
+         the screen, and drawing pauses while the card is off screen. -->
+    <script>
+    window.addEventListener("load", () => {
+        const mock = document.getElementById("a3mMock");
+        if (!mock || !window.IntersectionObserver) return;
+
+        // ── Settings ────────────────────────────────────────────────────
+        const THREE_URL = "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js";   // pinned on purpose
+        const USGS_IMAGERY = "https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}";   // same as 3Dairspace.html
+        const FIELD = { lat: 41.626598, lon: -73.884201, elevFt: 163 };   // POU, same as AIRPORT_3D.pou
+        const FT = 0.3048;
+        const SIM_RATE = 8;            // aircraft move 8x real speed so the short loop shows motion
+        const TRAIL_STEP_S = 2;        // a trail point every 2 s, like the live feed
+        const GROUND_LIFT_M = 1.5;     // same as the real page
+        const IMG_Z = 14, IMG_TILES_X = 14, IMG_TILES_Y = 16;   // sharp imagery: 14 x 16 tiles (~26 x 29 km) ...
+        const IMG_SHIFT_E = 2, IMG_SHIFT_N = 4;                  // ... shifted 2 tiles east, 4 north, toward where the opening view looks
+        const FAR_Z = 11, FAR_TILES = 6;   // 6 x 6 coarser tiles (~90 km square) underneath, out to the horizon
+        const UI_WIDTH = 820;          // overlays are laid out at this width, then scaled to the card
+        const HAZE = "#b7c9da";        // distance haze; matches the bottom of the sky gradient in style.css
+        const ALT_BANDS = [            // same bands and colours as 3Dairspace.html (ft MSL)
+            { max: 500,      color: "#e53935", label: "< 500" },
+            { max: 1000,     color: "#f59e0b", label: "500 – 1k" },
+            { max: 2000,     color: "#a3d65c", label: "1k – 2k" },
+            { max: 3500,     color: "#43a047", label: "2k – 3.5k" },
+            { max: Infinity, color: "#3b6fe0", label: "> 3.5k" }
+        ];
+
+        // ── Storyboard (seconds into each loop) ─────────────────────────
+        const SB = {
+            cursorIn: 1.4, click: 3.4, flyIn: 1.2,
+            rot: [5.3, 7.5], high: [8.3, 9.5], zin: [10.3, 12.1], zout: [12.9, 13.7],
+            stop: 14.7, reset: 15.6, flyOut: 1.4, cursorOut: 17.4, cycle: 20.0
+        };
+        const OVERVIEW = { h: 20, e: 28, r: 11000 };          // same heading / pitch as frameAirport(), a little closer for the card
+        const FOLLOW = { h: 0, e: 25.64, r: 2773 };            // same as the real follow camera (2.5 km south, 1.2 km up)
+
+        // ── Small helpers ───────────────────────────────────────────────
+        const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+        const frac = (x) => x - Math.floor(x);
+        const ease = (k) => k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        const lerp = (a, b, k) => a + (b - a) * k;
+        const hexRgb = (h) => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+        const bandOf = (mslFt) => { for (let i = 0; i < ALT_BANDS.length; i++) if (mslFt < ALT_BANDS[i].max) return i; return ALT_BANDS.length - 1; };
+
+        // Local metres around the field: east, north
+        const latR = FIELD.lat * Math.PI / 180;
+        const M_LAT = 111132.92 - 559.82 * Math.cos(2 * latR) + 1.175 * Math.cos(4 * latR);
+        const M_LON = 111412.84 * Math.cos(latR) - 93.5 * Math.cos(3 * latR);
+        const toEN = (lat, lon) => [(lon - FIELD.lon) * M_LON, (lat - FIELD.lat) * M_LAT];
+
+        // ── Made-up traffic (registrations match the other preview cards) ──
+        // Runway 6/24 thresholds from flights_pou.js (same as the Noise Abatement preview)
+        const R24 = toEN(41.630346, -73.878236), R6 = toEN(41.621906, -73.891963);
+        const rwyLen = Math.hypot(R6[0] - R24[0], R6[1] - R24[1]);
+        const U = [(R6[0] - R24[0]) / rwyLen, (R6[1] - R24[1]) / rwyLen], LEFT = [-U[1], U[0]];
+        // Waypoints are [east m, north m, altitude ft MSL, ground speed kt]; rwy() places one by runway 24:
+        // a = metres from the runway 24 threshold toward runway 6 (negative = out on the approach), b = metres to the left
+        const rwy = (a, b, alt, kt) => [R24[0] + U[0] * a + LEFT[0] * b, R24[1] + U[1] * a + LEFT[1] * b, alt, kt];
+        // sync: flights tied to the storyboard repeat exactly every loop — waypoint `wp` is reached `at` seconds
+        //       (aircraft time, 8 per loop second) into each loop. Other flights pass through on their own timing.
+        const FLIGHTS = [
+            // Training traffic: left pattern on runway 24 with touch and goes. Timed to touch down 3 s into each loop (185 = 25 + one loop),
+            // so it is on downwind while N412VC is on final and landing, and only turns final after N412VC has left the runway.
+            { reg: "N678FX", type: "C172 · Single piston", cls: "single_piston", icon: 28, trailS: 200, closed: true, sync: { wp: 0, at: 185 },
+              pts: [rwy(250, 0, 163, 65), rwy(650, 0, 163, 55), rwy(950, 0, 190, 65), rwy(1500, 0, 600, 75), rwy(1900, 0, 780, 80),
+                    rwy(2250, 300, 900, 85), rwy(2250, 900, 1050, 85), rwy(1500, 1050, 1163, 90), rwy(0, 1050, 1163, 90),
+                    rwy(-700, 1050, 1100, 85), rwy(-1100, 750, 900, 80), rwy(-1150, 300, 720, 75), rwy(-800, 0, 480, 70), rwy(-300, 0, 270, 65)] },
+            // The aircraft that gets clicked: straight-in arrival to runway 24 from the northeast, lands while followed,
+            // rolls out and turns off the runway (touchdown waypoint 5 at 108 = 13.5 s into the loop)
+            { reg: "N412VC", type: "PC12 · Single turboprop", cls: "turboprop", icon: 30, trailS: 120, demo: true, sync: { wp: 5, at: 108 },
+              pts: [rwy(-7400, 0, 2700, 165), rwy(-5000, 0, 1950, 150), rwy(-3000, 0, 1150, 130), rwy(-1300, 0, 520, 112), rwy(0, 0, 215, 105),
+                    rwy(300, 0, 163, 100), rwy(850, 0, 163, 50), rwy(1050, 0, 163, 25), rwy(1130, -60, 163, 18)] },
+            // High overflight, west to east, north of the field
+            { reg: "N120QS", type: "C560 · Business jet", cls: "bizjet", icon: 32, trailS: 150, phase: 0.42, gapS: 40,
+              pts: [[-21000, 9600, 4500, 220], [0, 9300, 4500, 220], [22000, 9000, 4525, 220]] },
+            // Helicopter on a north–south route about 5 km west of the field, clear of the runway traffic
+            { reg: "N635SF", type: "Rotorcraft (ADS-B category)", cls: "helicopter", icon: 32, trailS: 100, phase: 0.30, gapS: 30,
+              pts: [[-5300, -13000, 850, 90], [-5000, 0, 800, 90], [-4800, 15000, 875, 90]] },
+            // Transit, southeast to northwest, passing about 5 km south of the field
+            { reg: "N815AM", type: "BE20 · Twin turboprop", cls: "twin_turboprop", icon: 32, trailS: 130, phase: 0.55, gapS: 40,
+              pts: [[16000, -13000, 2500, 190], [0, -6000, 2550, 190], [-16000, 1000, 2600, 190]] }
+        ];
+        const CYCLE_SIM = SB.cycle * SIM_RATE;   // aircraft seconds per loop
+
+        // ════════════════════════════════════════════════════════════════
+        // Aircraft shapes — copied from [3D MODELS] in 3Dairspace.html
+        // (only the classes used here). Built in glTF axes: nose +Z, up +Y.
+        // ════════════════════════════════════════════════════════════════
+        const MODEL_COLORS = {
+            body:   [1.0, 0.78, 0.05, 1],
+            accent: [0.17, 0.17, 0.17, 1],
+            disc:   [0.12, 0.12, 0.12, 0.35]
+        };
+        function meshParts() { return { body: [], accent: [], disc: [] }; }
+        function tri(a, p, q, r) { a.push(p, q, r); }
+        function quad(a, p, q, r, s) { tri(a, p, q, r); tri(a, p, r, s); }
+        function loftZ(a, rings, sides = 8) {
+            const pts = rings.map(r => {
+                const ring = [];
+                for (let k = 0; k < sides; k++) {
+                    const t = (k + 0.5) / sides * Math.PI * 2;
+                    ring.push([(r.x || 0) + r.w * Math.cos(t), r.y + r.h * Math.sin(t), r.z]);
+                }
+                return ring;
+            });
+            for (let i = 0; i < pts.length - 1; i++)
+                for (let k = 0; k < sides; k++) {
+                    const k2 = (k + 1) % sides;
+                    quad(a, pts[i][k], pts[i][k2], pts[i + 1][k2], pts[i + 1][k]);
+                }
+            for (const [ring, r] of [[pts[0], rings[0]], [pts[pts.length - 1], rings[rings.length - 1]]]) {
+                const c = [r.x || 0, r.y, r.z];
+                for (let k = 0; k < sides; k++) tri(a, c, ring[k], ring[(k + 1) % sides]);
+            }
+        }
+        function slab(a, poly, t, map) {
+            const top = poly.map(([u, v]) => map(u, v, t / 2)), bot = poly.map(([u, v]) => map(u, v, -t / 2));
+            for (let i = 1; i < poly.length - 1; i++) { tri(a, top[0], top[i], top[i + 1]); tri(a, bot[0], bot[i + 1], bot[i]); }
+            for (let i = 0; i < poly.length; i++) { const j = (i + 1) % poly.length; quad(a, top[i], top[j], bot[j], bot[i]); }
+        }
+        function box(a, cx, cy, cz, sx, sy, sz) {
+            slab(a, [[cx - sx / 2, cz - sz / 2], [cx + sx / 2, cz - sz / 2], [cx + sx / 2, cz + sz / 2], [cx - sx / 2, cz + sz / 2]], sy, (u, v, w) => [u, cy + w, v]);
+        }
+        function disc(a, c, axis, r, t = 0.04, sides = 20) {
+            const poly = [];
+            for (let k = 0; k < sides; k++) { const q = k / sides * Math.PI * 2; poly.push([r * Math.cos(q), r * Math.sin(q)]); }
+            const maps = {
+                z: (u, v, w) => [c[0] + u, c[1] + v, c[2] + w],
+                y: (u, v, w) => [c[0] + u, c[1] + w, c[2] + v],
+                x: (u, v, w) => [c[0] + w, c[1] + v, c[2] + u]
+            };
+            slab(a, poly, t, maps[axis]);
+        }
+        function wingPair(a, w) {
+            const x0 = w.x0 || 0, xt = w.span / 2, back = (xt - x0) * Math.tan((w.sweep || 0) * Math.PI / 180);
+            const poly = [[x0, w.z], [xt, w.z - back], [xt, w.z - back - w.tip], [x0, w.z - w.root]];
+            for (const s of [1, -1]) slab(a, poly.map(([u, v]) => [s * u, v]), w.t, (u, v, d) => [u, w.y + d, v]);
+        }
+        function fin(a, f) {
+            const back = f.h * Math.tan((f.sweep || 0) * Math.PI / 180);
+            const poly = [[f.z, f.y], [f.z - f.root, f.y], [f.z - back - f.tip, f.y + f.h], [f.z - back, f.y + f.h]];
+            slab(a, poly, f.t, (u, v, d) => [(f.x || 0) + d, v, u]);
+        }
+        const FUSE_PROP = [[1, 0.3, 0.4, -0.15], [0.86, 0.85, 0.85, 0], [0.55, 1, 1, 0], [0.15, 1, 1, 0.05], [-0.35, 0.55, 0.65, 0.2], [-0.82, 0.22, 0.32, 0.4], [-1, 0.1, 0.22, 0.45]];
+        const FUSE_JET  = [[1, 0.12, 0.15, -0.25], [0.92, 0.55, 0.6, -0.08], [0.78, 0.95, 0.95, 0], [0.5, 1, 1, 0], [-0.45, 1, 1, 0], [-0.8, 0.55, 0.65, 0.18], [-1, 0.14, 0.28, 0.42]];
+        function fuselage(a, len, fw, fh, yc, prof) {
+            loftZ(a, prof.map(([z, w, h, dy]) => ({ z: z * len / 2, w: w * fw / 2, h: h * fh / 2, y: yc + dy * fh / 2 })));
+        }
+        function nacelle(a, x, y, z1, z2, r) {
+            const L = z1 - z2;
+            loftZ(a, [{ z: z1, w: r * 0.7, h: r * 0.7, y, x }, { z: z1 - L * 0.15, w: r, h: r, y, x }, { z: z2 + L * 0.2, w: r, h: r, y, x }, { z: z2, w: r * 0.55, h: r * 0.55, y, x }]);
+        }
+        function buildModel(cls) {
+            const m = meshParts(), B = m.body;
+            const tail = (len, yc, fh, o) => {
+                const finZ = -len / 2 + o.fin.root * 1.05, finY = yc + fh * 0.15;
+                fin(B, { h: o.fin.h, root: o.fin.root, tip: o.fin.tip, sweep: o.fin.sweep, z: finZ, y: finY, t: Math.max(0.1, o.fin.h * 0.06) });
+                const backTop = o.fin.h * Math.tan(o.fin.sweep * Math.PI / 180);
+                const hz = o.tTail ? finZ - backTop : -len / 2 + o.root * 1.1, hy = o.tTail ? finY + o.fin.h : yc + fh * 0.1;
+                wingPair(B, { span: o.span, root: o.tTail ? o.fin.tip * 1.05 : o.root, tip: o.tip, sweep: o.sweep, z: hz, y: hy, t: Math.max(0.08, o.span * 0.02) });
+            };
+            switch (cls) {
+                case "single_piston": {
+                    const len = 8.3, fw = 1.1, fh = 1.45, yc = 1.35;
+                    fuselage(B, len, fw, fh, yc, FUSE_PROP);
+                    wingPair(B, { span: 11, root: 1.6, tip: 1.2, z: 1.3, y: yc + fh / 2 + 0.08, t: 0.16 });
+                    tail(len, yc, fh, { span: 3.4, root: 1.1, tip: 0.75, sweep: 4, fin: { h: 1.45, root: 1.6, tip: 0.8, sweep: 35 } });
+                    box(m.accent, 0, yc - 0.1, len / 2 + 0.06, 0.25, 0.25, 0.12);
+                    disc(m.disc, [0, yc - 0.1, len / 2 + 0.12], "z", 0.95);
+                    break;
+                }
+                case "turboprop": {
+                    const len = 14.4, fw = 1.55, fh = 1.75, yc = 1.6, wy = yc - fh * 0.35;
+                    fuselage(B, len, fw, fh, yc, [[1, 0.35, 0.4, -0.1], [0.82, 0.8, 0.8, 0], [0.55, 1, 1, 0], [0.05, 1, 1, 0.05], [-0.45, 0.55, 0.65, 0.2], [-0.85, 0.22, 0.32, 0.4], [-1, 0.1, 0.22, 0.45]]);
+                    wingPair(B, { span: 16.3, root: 2.5, tip: 1.2, sweep: 3, z: 0.9, y: wy, t: 0.22 });
+                    tail(len, yc, fh, { span: 5.2, root: 1.3, tip: 0.8, sweep: 12, tTail: true, fin: { h: 2.3, root: 2.2, tip: 1.3, sweep: 32 } });
+                    box(m.accent, 0, yc - 0.1, len / 2 + 0.06, 0.3, 0.3, 0.14);
+                    disc(m.disc, [0, yc - 0.1, len / 2 + 0.14], "z", 1.3);
+                    break;
+                }
+                case "twin_turboprop": {
+                    const len = 14.2, fw = 1.45, fh = 1.6, yc = 1.6, wy = yc - fh * 0.35;
+                    fuselage(B, len, fw, fh, yc, [[1, 0.25, 0.3, -0.2], [0.85, 0.75, 0.75, -0.05], [0.6, 1, 1, 0], [0.05, 1, 1, 0.05], [-0.45, 0.55, 0.65, 0.2], [-0.85, 0.22, 0.32, 0.4], [-1, 0.1, 0.22, 0.45]]);
+                    wingPair(B, { span: 17.6, root: 2.4, tip: 1.0, sweep: 3, z: 1.3, y: wy, t: 0.22 });
+                    for (const s of [1, -1]) { nacelle(B, s * 2.6, wy + 0.2, 3.3, -1.6, 0.5); disc(m.disc, [s * 2.6, wy + 0.2, 3.38], "z", 1.25); }
+                    tail(len, yc, fh, { span: 5.6, root: 1.4, tip: 0.8, sweep: 12, tTail: true, fin: { h: 2.4, root: 2.3, tip: 1.3, sweep: 34 } });
+                    break;
+                }
+                case "bizjet": {
+                    const len = 15.6, fw = 1.65, fh = 1.75, yc = 1.5, wy = yc - fh * 0.38;
+                    fuselage(B, len, fw, fh, yc, FUSE_JET);
+                    wingPair(B, { span: 16.3, root: 2.8, tip: 1.0, sweep: 14, z: 0.9, y: wy, t: 0.24 });
+                    for (const s of [1, -1]) nacelle(B, s * 1.45, yc + 0.35, -2.7, -5.6, 0.55);
+                    tail(len, yc, fh, { span: 6, root: 1.6, tip: 0.8, sweep: 28, tTail: true, fin: { h: 2.6, root: 2.6, tip: 1.4, sweep: 40 } });
+                    break;
+                }
+                case "helicopter": {
+                    const yc = 1.5;
+                    loftZ(B, [{ z: 2.2, w: 0.25, h: 0.35, y: yc - 0.1 }, { z: 1.7, w: 0.75, h: 0.8, y: yc }, { z: 0.6, w: 0.85, h: 0.95, y: yc + 0.05 },
+                              { z: -0.9, w: 0.75, h: 0.85, y: yc + 0.1 }, { z: -1.6, w: 0.3, h: 0.35, y: yc + 0.35 }, { z: -7.2, w: 0.15, h: 0.18, y: yc + 0.55 }]);
+                    fin(B, { h: 1.2, root: 0.8, tip: 0.5, sweep: 30, z: -6.5, y: yc + 0.5, t: 0.08 });
+                    box(m.accent, 0, yc + 1.15, -0.1, 0.18, 0.5, 0.18);
+                    box(m.accent, 0, yc + 1.4, -0.1, 0.32, 0.06, 10.6);
+                    box(m.accent, 0, yc + 1.4, -0.1, 10.6, 0.06, 0.32);
+                    disc(m.disc, [0, yc + 1.38, -0.1], "y", 5.3);
+                    disc(m.disc, [0.3, yc + 0.6, -7.1], "x", 0.85);
+                    for (const s of [1, -1]) { box(m.accent, s * 0.9, 0.08, 0.1, 0.1, 0.1, 3.4); box(m.accent, s * 0.7, 0.35, 0.1, 0.08, 0.5, 0.08); }
+                    break;
+                }
+            }
+            return m;
+        }
+        // ── /copied aircraft shapes ─────────────────────────────────────
+
+        // ── DOM ─────────────────────────────────────────────────────────
+        const canvas = document.getElementById("a3mCanvas");
+        const ui = document.getElementById("a3mUi");
+        const labelsEl = document.getElementById("a3mLabels");
+        const statusEl = document.getElementById("a3mStatus");
+        const infoEl = document.getElementById("a3mInfo");
+        const infoTitle = document.getElementById("a3mInfoTitle");
+        const infoRows = document.getElementById("a3mInfoRows");
+        const barEl = document.getElementById("a3mViewbar");
+        const cursorEl = document.getElementById("a3mCursor");
+        const rippleEl = document.getElementById("a3mRipple");
+
+        document.getElementById("a3mLegend").innerHTML = "<span>Alt (ft MSL):</span>" +
+            ALT_BANDS.map(b => `<span><span class="a3m-swatch" style="background:${b.color}"></span>${b.label}</span>`).join("");
+
+        // View-button bar: same groups, icons and wording as [VIEW BUTTONS] in 3Dairspace.html
+        const VB_SVG = (inner) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
+        const VB_ROTATE = '<path d="M5 12a7 7 0 1 0 2.2-5.1"/><path d="M4.5 3.5v4.4h4.4"/>';
+        const VIEW_BUTTONS = [
+            { label: "Move", move: true, buttons: [
+                ["moveLeft",    VB_SVG('<path d="M19 12H5M11 6l-6 6 6 6"/>')],
+                ["moveForward", VB_SVG('<path d="M12 19V5M6 11l6-6 6 6"/>')],
+                ["moveBack",    VB_SVG('<path d="M12 5v14M6 13l6 6 6-6"/>')],
+                ["moveRight",   VB_SVG('<path d="M5 12h14M13 6l6 6-6 6"/>')] ] },
+            { label: "Rotate", buttons: [
+                ["turnCcw", VB_SVG(VB_ROTATE)],
+                ["turnCw",  VB_SVG(`<g transform="translate(24 0) scale(-1 1)">${VB_ROTATE}</g>`)] ] },
+            { label: "View angle", buttons: [
+                ["tiltHigher", "Higher", true],
+                ["tiltLower",  "Lower", true] ] },
+            { label: "Zoom", buttons: [
+                ["zoomIn",  VB_SVG('<path d="M12 5v14M5 12h14"/>')],
+                ["zoomOut", VB_SVG('<path d="M5 12h14"/>')] ] },
+            { label: "Reset", buttons: [
+                ["reset", VB_SVG('<path d="M4 11.5l8-7 8 7"/><path d="M6.5 9.5V19h11V9.5"/>')] ] }
+        ];
+        barEl.innerHTML = '<div class="a3m-vb-btn a3m-vb-wide a3m-vb-stop" data-act="stop">Stop following</div>' +
+            VIEW_BUTTONS.map(g => '<div class="a3m-vb-group"><div class="a3m-vb-row">' +
+                g.buttons.map(([act, inner, wide]) => `<div class="a3m-vb-btn${wide ? " a3m-vb-wide" : ""}${g.move ? " a3m-vb-move" : ""}" data-act="${act}">${inner}</div>`).join("") +
+                `</div><div class="a3m-vb-label">${g.label}</div></div>`).join("");
+        const vbBtn = (act) => barEl.querySelector(`[data-act="${act}"]`);
+
+        // ── Scene state ─────────────────────────────────────────────────
+        let T = null, renderer, scene, camera, headlamp, uRes, trailDash, groundMat, outerMat;
+        let initStarted = false, ready = false, visible = false, running = false, raf = 0;
+        let W = 0, H = 0, S = 1;               // card size and overlay scale
+        let simS = 40, sbStart = 0, lastNow = 0, lastT = -1;
+        let clickPt = null, frozenShot = null, ripplesDone = new Set();
+        const demo = FLIGHTS.find(f => f.demo);
+
+        function resize() {
+            W = mock.clientWidth; H = mock.clientHeight;
+            if (!W || !H) return;
+            S = clamp(W / UI_WIDTH, 0.25, 1);
+            ui.style.width = (W / S) + "px";
+            ui.style.height = (H / S) + "px";
+            ui.style.transform = `scale(${S})`;
+            if (renderer) {
+                renderer.setSize(W, H, false);
+                camera.aspect = W / H;
+                camera.updateProjectionMatrix();
+                uRes.value.set(W, H);
+            }
+        }
+        resize();
+        if (window.ResizeObserver) new ResizeObserver(resize).observe(mock);
+        else window.addEventListener("resize", resize);
+
+        // ── Imagery: USGS tiles stitched into ground textures ──────────
+        // Two layers, so the ground is real imagery all the way to the horizon:
+        //   near: zoom 14 (sharp), sized so the opening zoomed-out view is almost all sharp; fades out at its edges
+        //   far:  zoom 11 underneath it (~90 km square), only seen near the horizon, mostly in the haze
+        function buildImageryLayer(z, nx, ny, shiftE, shiftN, y, fadeEdges, onAverage) {
+            const n2 = 2 ** z;
+            const fx = (FIELD.lon + 180) / 360 * n2;
+            const fy = (1 - Math.log(Math.tan(latR) + 1 / Math.cos(latR)) / Math.PI) / 2 * n2;
+            const tx0 = Math.round(fx - nx / 2 + shiftE), ty0 = Math.round(fy - ny / 2 - shiftN);
+            const tileLon = (x) => x / n2 * 360 - 180;
+            const tileLat = (ty) => Math.atan(Math.sinh(Math.PI * (1 - 2 * ty / n2))) * 180 / Math.PI;
+            const [west, north] = toEN(tileLat(ty0), tileLon(tx0));
+            const [east, south] = toEN(tileLat(ty0 + ny), tileLon(tx0 + nx));
+
+            const cw = nx * 256, ch = ny * 256;
+            const cvs = document.createElement("canvas"); cvs.width = cw; cvs.height = ch;
+            const ctx = cvs.getContext("2d");
+            if (!fadeEdges) { ctx.fillStyle = "rgb(91,100,71)"; ctx.fillRect(0, 0, cw, ch); }   // until its tiles arrive
+
+            const tex = new T.CanvasTexture(cvs);
+            tex.colorSpace = T.SRGBColorSpace;
+            tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+            const mat = new T.MeshBasicMaterial({ map: tex, transparent: fadeEdges });
+
+            if (fadeEdges) {   // soft edge (outer 10% on each side), so this layer blends into the one underneath
+                const M = 128, mc = document.createElement("canvas"); mc.width = mc.height = M;
+                const mctx = mc.getContext("2d"), img = mctx.createImageData(M, M);
+                for (let j = 0; j < M; j++) for (let i = 0; i < M; i++) {
+                    const u = (i + 0.5) / M, v = (j + 0.5) / M;
+                    const e = Math.min(u, 1 - u, v, 1 - v) * 2;            // 0 at the edge, 1 in the middle
+                    const a = Math.round(clamp(e / 0.10, 0, 1) * 255), k = (j * M + i) * 4;
+                    img.data[k] = img.data[k + 1] = img.data[k + 2] = a; img.data[k + 3] = 255;
+                }
+                mctx.putImageData(img, 0, 0);
+                mat.alphaMap = new T.CanvasTexture(mc);
+            }
+
+            // Tiles are drawn as they arrive; the texture is re-sent to the graphics card at most every 250 ms
+            let done = 0, pending = false;
+            const refresh = () => { if (!pending) { pending = true; setTimeout(() => { pending = false; tex.needsUpdate = true; }, 250); } };
+            const finished = () => {
+                refresh();
+                if (++done < nx * ny || !onAverage) return;
+                try {   // average colour of the imagery, for the ground past the last tiles
+                    const c = document.createElement("canvas"); c.width = c.height = 1;
+                    const cx = c.getContext("2d");
+                    cx.drawImage(cvs, 0, 0, 1, 1);
+                    const d = cx.getImageData(0, 0, 1, 1).data;
+                    onAverage(`rgb(${d[0]},${d[1]},${d[2]})`);
+                } catch (err) { /* keep the default */ }
+            };
+            for (let ty = 0; ty < ny; ty++) for (let tx = 0; tx < nx; tx++) {
+                const img = new Image();
+                img.crossOrigin = "anonymous";
+                img.onload = () => { ctx.drawImage(img, tx * 256, ty * 256); finished(); };
+                img.onerror = finished;
+                img.src = USGS_IMAGERY.replace("{z}", z).replace("{y}", ty0 + ty).replace("{x}", tx0 + tx);
+            }
+
+            const plane = new T.Mesh(new T.PlaneGeometry(east - west, north - south), mat);
+            plane.rotation.x = -Math.PI / 2;
+            plane.position.set((west + east) / 2, y, -(north + south) / 2);
+            scene.add(plane);
+            return mat;
+        }
+
+        function buildGround() {
+            // past the far layer: plain ground in the imagery's average colour, lost in the haze
+            outerMat = new T.MeshBasicMaterial({ color: new T.Color("rgb(91,100,71)") });
+            const outer = new T.Mesh(new T.PlaneGeometry(400000, 400000), outerMat);
+            outer.rotation.x = -Math.PI / 2;
+            outer.position.y = -12;
+            scene.add(outer);
+            buildImageryLayer(FAR_Z, FAR_TILES, FAR_TILES, 0, 0, -6, false, (css) => outerMat.color.set(css));
+            groundMat = buildImageryLayer(IMG_Z, IMG_TILES_X, IMG_TILES_Y, IMG_SHIFT_E, IMG_SHIFT_N, 0, true, null);
+        }
+
+        // ── Aircraft meshes ─────────────────────────────────────────────
+        function trisToGeometry(tris) {
+            const pos = new Float32Array(tris.length * 3);
+            tris.forEach((p, i) => pos.set(p, i * 3));
+            const g = new T.BufferGeometry();
+            g.setAttribute("position", new T.BufferAttribute(pos, 3));
+            g.computeVertexNormals();   // one normal per face (flat shading, like the real models)
+            return g;
+        }
+
+        const modelCache = {};
+        function modelFor(cls, mats) {
+            if (!modelCache[cls]) {
+                const m = buildModel(cls);
+                const body = trisToGeometry(m.body);
+                body.computeBoundingSphere();
+                modelCache[cls] = {
+                    body,
+                    accent: m.accent.length ? trisToGeometry(m.accent) : null,
+                    disc: m.disc.length ? trisToGeometry(m.disc) : null,
+                    hull: trisToGeometry(m.body.concat(m.accent)),
+                    radius: body.boundingSphere.radius
+                };
+            }
+            const c = modelCache[cls], grp = new T.Group();
+            const hull = new T.Mesh(c.hull, mats.hull); hull.renderOrder = 0;
+            grp.add(hull, new T.Mesh(c.body, mats.body));
+            if (c.accent) grp.add(new T.Mesh(c.accent, mats.accent));
+            if (c.disc) { const d = new T.Mesh(c.disc, mats.disc); d.renderOrder = 3; grp.add(d); }
+            grp.userData.radius = c.radius;
+            return grp;
+        }
+
+        // ── Trails: screen-width lines (3 px on the real page), coloured by altitude ──
+        const TRAIL_VS = `
+            attribute vec3 aOther; attribute float aSide; attribute vec3 aColor;
+            uniform vec2 uRes; uniform float uWidth;
+            varying vec3 vColor;
+            void main() {
+                vColor = aColor;
+                vec4 a = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                vec4 b = projectionMatrix * modelViewMatrix * vec4(aOther, 1.0);
+                if (a.w <= 0.0 || b.w <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+                vec2 d = (b.xy / b.w - a.xy / a.w) * uRes;
+                float l = length(d);
+                vec2 dir = l > 1e-5 ? d / l : vec2(1.0, 0.0);
+                a.xy += vec2(-dir.y, dir.x) * aSide * uWidth / uRes * a.w;
+                gl_Position = a;
+            }`;
+        const TRAIL_FS = `
+            uniform float uOpacity; varying vec3 vColor;
+            void main() { gl_FragColor = vec4(vColor, uOpacity); }`;
+
+        // Outline shell (like silhouetteColor / silhouetteSize on the real page): a dark copy of the model drawn
+        // just behind it, with each face pushed ~1.6 px outward on screen (away from the model's middle).
+        const HULL_VS = `
+            uniform vec2 uRes; uniform float uPx;
+            void main() {
+                vec4 mv = modelViewMatrix * vec4(position, 1.0);
+                mv.xyz *= 1.002;
+                vec4 c = projectionMatrix * mv;
+                vec4 o = projectionMatrix * (modelViewMatrix * vec4(0.0, 1.5, 0.0, 1.0));
+                vec2 n = (projectionMatrix * vec4(normalMatrix * normal, 0.0)).xy * uRes;
+                vec2 rel = (c.xy / c.w - o.xy / o.w) * uRes;
+                float l = length(n);
+                if (l > 1e-6) {
+                    n /= l;
+                    if (dot(n, rel) < 0.0) n = -n;
+                    c.xy += n * uPx * 2.0 / uRes * c.w;
+                }
+                gl_Position = c;
+            }`;
+        const HULL_FS = `void main() { gl_FragColor = vec4(0.043, 0.086, 0.149, 1.0); }`;
+
+        function makeLineBuffers(maxSeg, curtain) {
+            const n = maxSeg * 6, g = new T.BufferGeometry();
+            g.setAttribute("position", new T.BufferAttribute(new Float32Array(n * 3), 3).setUsage(T.DynamicDrawUsage));
+            if (curtain) {
+                g.setAttribute("color", new T.BufferAttribute(new Float32Array(n * 4), 4).setUsage(T.DynamicDrawUsage));
+            } else {
+                g.setAttribute("aOther", new T.BufferAttribute(new Float32Array(n * 3), 3).setUsage(T.DynamicDrawUsage));
+                g.setAttribute("aSide", new T.BufferAttribute(new Float32Array(n), 1).setUsage(T.DynamicDrawUsage));
+                g.setAttribute("aColor", new T.BufferAttribute(new Float32Array(n * 3), 3).setUsage(T.DynamicDrawUsage));
+            }
+            g.boundingSphere = new T.Sphere(new T.Vector3(), 1e7);   // always drawn; avoids recomputing bounds each frame
+            return g;
+        }
+
+        // ── Build everything once three.js has loaded ──────────────────
+        function buildScene() {
+            renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+            renderer.setClearColor(0x000000, 0);
+            scene = new T.Scene();
+            scene.fog = new T.Fog(HAZE, 22000, 75000);   // light haze toward the horizon, like the real page's atmosphere
+            camera = new T.PerspectiveCamera(40, 1.6, 50, 300000);
+            headlamp = new T.DirectionalLight(0xffffff, 2.4);   // lit from the camera, like the real page's headlamp
+            scene.add(headlamp, headlamp.target, new T.AmbientLight(0xffffff, 0.9));
+            uRes = { value: new T.Vector2(1, 1) };
+
+            buildGround();
+
+            const mats = {
+                body: new T.MeshStandardMaterial({ color: new T.Color().setRGB(...MODEL_COLORS.body.slice(0, 3)), roughness: 0.75, metalness: 0, flatShading: true, side: T.DoubleSide }),
+                accent: new T.MeshStandardMaterial({ color: new T.Color().setRGB(...MODEL_COLORS.accent.slice(0, 3)), roughness: 0.75, metalness: 0, flatShading: true, side: T.DoubleSide }),
+                disc: new T.MeshStandardMaterial({ color: new T.Color().setRGB(...MODEL_COLORS.disc.slice(0, 3)), roughness: 0.75, metalness: 0, transparent: true, opacity: MODEL_COLORS.disc[3], depthWrite: false, side: T.DoubleSide }),
+                hull: new T.ShaderMaterial({ vertexShader: HULL_VS, fragmentShader: HULL_FS, uniforms: { uRes, uPx: { value: 1.6 } }, side: T.DoubleSide })
+            };
+            trailDash = new T.LineDashedMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, dashSize: 50, gapSize: 50, fog: false });
+
+            for (const f of FLIGHTS) {
+                buildRoute(f);
+                f.maxSeg = Math.ceil(f.trailS / TRAIL_STEP_S) + 3;
+                f.opacity = 1;
+
+                f.model = modelFor(f.cls, mats);
+                scene.add(f.model);
+
+                f.trailMat = new T.ShaderMaterial({
+                    vertexShader: TRAIL_VS, fragmentShader: TRAIL_FS, transparent: true, side: T.DoubleSide,
+                    uniforms: { uRes, uWidth: { value: 3 }, uOpacity: { value: 1 } }
+                });
+                f.trail = new T.Mesh(makeLineBuffers(f.maxSeg, false), f.trailMat);
+                f.trail.renderOrder = 2; f.trail.frustumCulled = false;
+                f.curtMat = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: T.DoubleSide, fog: false });
+                f.curtain = new T.Mesh(makeLineBuffers(f.maxSeg, true), f.curtMat);
+                f.curtain.renderOrder = 1; f.curtain.frustumCulled = false;
+                const dg = new T.BufferGeometry();
+                dg.setAttribute("position", new T.BufferAttribute(new Float32Array(6), 3));
+                f.drop = new T.Line(dg, trailDash);
+                f.drop.frustumCulled = false;
+                scene.add(f.trail, f.curtain, f.drop);
+
+                f.rgb = ALT_BANDS.map(b => hexRgb(b.color));                    // trail shader writes these as-is
+                f.lin = ALT_BANDS.map(b => new T.Color(b.color));                // curtain goes through three's colour handling
+                f.label = document.createElement("div");
+                f.label.className = "a3m-label";
+                labelsEl.appendChild(f.label);
+            }
+            resize();
+        }
+
+        // ── Routes: a smooth curve through the waypoints, timed by each waypoint's speed ──
+        const ROUTE_STEPS = 1000;
+        const mod = (x, m) => ((x % m) + m) % m;
+        function buildRoute(f) {
+            const vecs = f.pts.map(([e, n, alt]) => new T.Vector3(e, Math.max(0, (alt - FIELD.elevFt) * FT), -n));
+            f.curve = new T.CatmullRomCurve3(vecs, !!f.closed, "centripetal");
+            const L = f.curve.getLengths(ROUTE_STEPS);
+            const n = f.pts.length, wl = f.pts.map((_, i) => L[Math.round(i / (f.closed ? n : n - 1) * ROUTE_STEPS)]);
+            const wk = f.pts.map(w => w[3]);
+            if (f.closed) { wl.push(L[ROUTE_STEPS]); wk.push(wk[0]); }
+            const ktAt = (l) => {
+                let i = 0;
+                while (i < wl.length - 2 && wl[i + 1] <= l) i++;
+                return lerp(wk[i], wk[i + 1], clamp((l - wl[i]) / Math.max(1e-6, wl[i + 1] - wl[i]), 0, 1));
+            };
+            f.tm = new Float64Array(ROUTE_STEPS + 1);
+            f.kts = new Float32Array(ROUTE_STEPS + 1);
+            f.kts[0] = ktAt(0);
+            for (let j = 1; j <= ROUTE_STEPS; j++) {
+                const dl = L[j] - L[j - 1];
+                f.kts[j] = ktAt(L[j]);
+                f.tm[j] = f.tm[j - 1] + dl / (ktAt((L[j] + L[j - 1]) / 2) * 0.5144);
+            }
+            f.T = f.tm[ROUTE_STEPS];   // seconds from start to end (one lap for the pattern)
+            if (f.sync) f.tWp = f.tm[Math.round(f.sync.wp / (f.closed ? n : n - 1) * ROUTE_STEPS)];
+            if (f.sync && !f.closed && f.T > CYCLE_SIM) console.warn(`[3D AIRSPACE] ${f.reg}'s route is longer than one loop`);
+        }
+        // Curve position (0–1) and speed at a time along the route
+        function routeAt(f, rt) {
+            let lo = 0, hi = ROUTE_STEPS;
+            while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (f.tm[mid] <= rt) lo = mid; else hi = mid; }
+            const k = clamp((rt - f.tm[lo]) / Math.max(1e-9, f.tm[hi] - f.tm[lo]), 0, 1);
+            return { u: (lo + k) / ROUTE_STEPS, kt: lerp(f.kts[lo], f.kts[hi], k) };
+        }
+        // Where along its route a flight is: storyboard-tied flights from the loop clock, others from the running clock
+        function routeTime(f, sc, simS) {
+            if (f.sync) {
+                const k = f.closed ? f.T / CYCLE_SIM : 1, P = f.closed ? f.T : CYCLE_SIM;   // the pattern lap is stretched to exactly one loop
+                const rt = mod((sc - f.sync.at) * k + f.tWp, P);
+                return { rt, visible: f.closed || rt <= f.T };
+            }
+            const P = f.T + (f.gapS || 0);
+            const rt = frac(simS / P + (f.phase || 0)) * P;
+            return { rt, visible: rt <= f.T };
+        }
+        const routeClamp = (f, rt) => f.closed ? mod(rt, f.T) : clamp(rt, 0, f.T);
+
+        // ── Flight position / attitude at a moment ──────────────────────
+        function flightState(f, sc, simS) {
+            const { rt, visible } = routeTime(f, sc, simS);
+            const here = routeAt(f, routeClamp(f, rt));
+            const p = f.curve.getPoint(here.u);
+            if (p.y < 0) p.y = 0;
+            const tan = f.curve.getTangent(here.u);
+            const hdgR = Math.atan2(tan.x, -tan.z);
+            const ta = f.curve.getTangent(routeAt(f, routeClamp(f, rt - 1)).u), tb = f.curve.getTangent(routeAt(f, routeClamp(f, rt + 1)).u);
+            let dh = Math.atan2(tb.x, -tb.z) - Math.atan2(ta.x, -ta.z);
+            dh = Math.atan2(Math.sin(dh), Math.cos(dh)) / 2;   // radians per second
+            const onGround = p.y < 1;
+            const v = here.kt * 0.5144;
+            let roll = onGround ? 0 : clamp(Math.atan(v * dh / 9.81), -0.6, 0.6);
+            if (f.cls === "helicopter") roll *= 0.5;
+            const pitch = onGround ? 0 : clamp(Math.atan2(tan.y, Math.hypot(tan.x, tan.z)), -0.21, 0.21);
+            // routes that start and end: the aircraft grows in / shrinks out over a few seconds at each end
+            const fade = f.closed ? 1 : clamp(Math.min(rt, f.T - rt) / 6, 0, 1);
+            return { p, rt, visible, fade, kt: here.kt, hdgR, hdg: (hdgR * 180 / Math.PI + 360) % 360, roll, pitch, onGround,
+                     mslFt: onGround ? FIELD.elevFt : p.y / FT + FIELD.elevFt };
+        }
+
+        let _X, _Y, _Z, _M, _QR, _AXZ;
+        function orient(grp, st) {
+            _Z.set(Math.sin(st.hdgR) * Math.cos(st.pitch), Math.sin(st.pitch), -Math.cos(st.hdgR) * Math.cos(st.pitch));
+            _Y.set(0, 1, 0);
+            _X.crossVectors(_Y, _Z).normalize();
+            _Y.crossVectors(_Z, _X).normalize();
+            _M.makeBasis(_X, _Y, _Z);
+            grp.quaternion.setFromRotationMatrix(_M);
+            _QR.setFromAxisAngle(_AXZ, st.roll);
+            grp.quaternion.multiply(_QR);
+        }
+
+        // ── Camera: aim at a point from heading / elevation / range ────
+        function placeCamera(tgt, h, e, r) {
+            const hr = h * Math.PI / 180, er = e * Math.PI / 180;
+            camera.position.set(tgt.x - r * Math.cos(er) * Math.sin(hr), tgt.y + r * Math.sin(er), tgt.z + r * Math.cos(er) * Math.cos(hr));
+            camera.up.set(0, 1, 0);
+            camera.lookAt(tgt.x, tgt.y, tgt.z);
+            camera.near = clamp(r * 0.02, 5, 400);
+            camera.updateProjectionMatrix();
+            headlamp.position.copy(camera.position);
+            headlamp.target.position.set(tgt.x, tgt.y, tgt.z);
+        }
+        const followParams = (t) => ({
+            h: FOLLOW.h + 45 * clamp(t - SB.rot[0], 0, SB.rot[1] - SB.rot[0]),                       // Rotate: 45°/s, as the real buttons
+            e: Math.min(89, FOLLOW.e + 30 * clamp(t - SB.high[0], 0, SB.high[1] - SB.high[0])),      // View angle: 30°/s
+            r: FOLLOW.r * Math.exp(-0.9 * clamp(t - SB.zin[0], 0, SB.zin[1] - SB.zin[0]) + 0.9 * clamp(t - SB.zout[0], 0, SB.zout[1] - SB.zout[0]))   // Zoom: e^0.9 per s
+        });
+        const shotLerp = (A, B, k) => ({
+            tgt: { x: lerp(A.tgt.x, B.tgt.x, k), y: lerp(A.tgt.y, B.tgt.y, k), z: lerp(A.tgt.z, B.tgt.z, k) },
+            h: lerp(A.h, B.h, k), e: lerp(A.e, B.e, k), r: Math.exp(lerp(Math.log(A.r), Math.log(B.r), k))
+        });
+        function shotAt(t, demoPos) {
+            const O = { tgt: { x: 0, y: 0, z: 0 }, ...OVERVIEW };
+            if (t < SB.click || t >= SB.reset + SB.flyOut) return O;
+            if (t < SB.stop) {
+                const F = { tgt: demoPos, ...followParams(t) };
+                return t < SB.click + SB.flyIn ? shotLerp(O, F, ease((t - SB.click) / SB.flyIn)) : F;
+            }
+            if (!frozenShot) frozenShot = { tgt: { x: demoPos.x, y: demoPos.y, z: demoPos.z }, ...followParams(SB.stop) };   // Stop following: the camera stays put
+            return t < SB.reset ? frozenShot : shotLerp(frozenShot, O, ease((t - SB.reset) / SB.flyOut));   // Reset: back to the airport
+        }
+
+        // ── Screen helpers ──────────────────────────────────────────────
+        let _V;
+        function toScreen(p) {
+            _V.set(p.x, p.y, p.z).project(camera);
+            if (_V.z < -1 || _V.z > 1) return null;
+            return [(_V.x + 1) / 2 * W, (1 - _V.y) / 2 * H];
+        }
+        function btnPoint(act) {
+            const b = vbBtn(act), mr = mock.getBoundingClientRect(), r = b.getBoundingClientRect();
+            return [r.left - mr.left + r.width / 2, r.top - mr.top + r.height / 2];
+        }
+
+        // ── Per-frame drawing of one flight ─────────────────────────────
+        const worldPerPx = (dist) => 2 * dist * Math.tan(camera.fov * Math.PI / 360) / H;
+
+        function drawFlight(f, st, selected, dt) {
+            // not on its route right now: nothing drawn (like an aircraft out of range on the real page)
+            f.model.visible = st.visible;
+            if (!st.visible) {
+                f.trail.visible = f.curtain.visible = f.drop.visible = false;
+                f.label.style.display = "none";
+                f.screen = null;
+                return;
+            }
+            // model: position, attitude, minimum on-screen size (minimumPixelSize = icon size × 1.6 on the real page)
+            const p = st.p, lift = st.onGround ? GROUND_LIFT_M : 0;
+            f.model.position.set(p.x, p.y + lift, p.z);
+            orient(f.model, st);
+            const dist = camera.position.distanceTo(f.model.position);
+            const minPx = f.icon * 1.6 * S;
+            const diamPx = 2 * f.model.userData.radius / worldPerPx(dist);
+            f.model.scale.setScalar(Math.max(1, minPx / diamPx) * Math.max(0.001, st.fade));
+
+            // selected aircraft: the other paths are hidden (faded here)
+            const want = selected && !f.demo ? 0 : 1;
+            f.opacity += (want - f.opacity) * Math.min(1, dt * 10);
+            f.trailMat.uniforms.uOpacity.value = f.opacity;
+            f.trailMat.uniforms.uWidth.value = Math.max(2, 3 * S);
+            f.curtMat.opacity = f.opacity;
+            f.trail.visible = f.curtain.visible = f.opacity > 0.02;
+
+            // trail points every 2 s back to the trail length, then the aircraft itself
+            const pts = [], last = Math.floor(st.rt / TRAIL_STEP_S) * TRAIL_STEP_S;
+            for (let k = Math.floor(f.trailS / TRAIL_STEP_S); k >= 0; k--) {
+                const ts = last - k * TRAIL_STEP_S;
+                if (ts < st.rt - f.trailS || (!f.closed && ts < 0)) continue;   // nothing from before the route began
+                pts.push(f.curve.getPoint(routeAt(f, routeClamp(f, ts)).u));
+            }
+            pts.push(p.clone());
+            for (const q of pts) q.y = q.y < 1 ? GROUND_LIFT_M : q.y;
+
+            const tp = f.trail.geometry.attributes, cp = f.curtain.geometry.attributes;
+            let tv = 0, cv = 0;
+            const putT = (a, b, side, c) => {
+                tp.position.setXYZ(tv, a.x, a.y, a.z); tp.aOther.setXYZ(tv, b.x, b.y, b.z);
+                tp.aSide.setX(tv, side); tp.aColor.setXYZ(tv, c[0], c[1], c[2]); tv++;
+            };
+            const putC = (x, y, z, c, alpha) => { cp.position.setXYZ(cv, x, y, z); cp.color.setXYZW(cv, c.r, c.g, c.b, alpha); cv++; };
+            for (let i = 0; i < pts.length - 1; i++) {
+                const a = pts[i], b = pts[i + 1];
+                const band = bandOf(b.y > GROUND_LIFT_M + 0.01 ? b.y / FT + FIELD.elevFt : FIELD.elevFt);
+                const c = f.rgb[band];
+                putT(a, b, 1, c); putT(a, b, -1, c); putT(b, a, -1, c);
+                putT(a, b, -1, c); putT(b, a, 1, c); putT(b, a, -1, c);
+                if (a.y >= 3 || b.y >= 3) {   // curtain: strongest at the path, fading to the ground (same alphas as the real page)
+                    const L = f.lin[band], ay = a.y >= 3 ? 0 : a.y, by = b.y >= 3 ? 0 : b.y;
+                    putC(a.x, a.y, a.z, L, 0.34); putC(a.x, ay, a.z, L, 0.06); putC(b.x, b.y, b.z, L, 0.34);
+                    putC(a.x, ay, a.z, L, 0.06); putC(b.x, by, b.z, L, 0.06); putC(b.x, b.y, b.z, L, 0.34);
+                }
+            }
+            f.trail.geometry.setDrawRange(0, tv);
+            f.curtain.geometry.setDrawRange(0, cv);
+            for (const k of ["position", "aOther", "aSide", "aColor"]) tp[k].needsUpdate = true;
+            cp.position.needsUpdate = cp.color.needsUpdate = true;
+
+            // dashed line straight down to the ground
+            const dpos = f.drop.geometry.attributes.position;
+            dpos.setXYZ(0, p.x, p.y, p.z); dpos.setXYZ(1, p.x, 0, p.z); dpos.needsUpdate = true;
+            f.drop.visible = p.y >= 3 && st.fade > 0.5;
+            if (f.drop.visible) f.drop.computeLineDistances();
+
+            // label: registration and altitude, 30 px above the aircraft (as on the real page)
+            const sp = toScreen(f.model.position);
+            if (!sp || st.fade < 0.5) { f.label.style.display = "none"; f.screen = sp; return; }
+            const alt = st.onGround ? "GND" : `${(Math.round(st.mslFt / 25) * 25).toLocaleString()} ft`;
+            const html = `${f.reg}<br>${alt}`;
+            if (f.labelHtml !== html) { f.label.innerHTML = html; f.labelHtml = html; }
+            f.label.style.display = "";
+            f.label.style.transform = `translate(${sp[0] / S}px, ${sp[1] / S - 30}px) translate(-50%, -50%)`;
+            f.screen = sp;
+        }
+
+        // ── Info panel for the selected aircraft (rows as on the real page) ──
+        let infoHtml = "";
+        function drawInfo(st) {
+            const msl = Math.round(st.mslFt / 25) * 25;
+            const rows = [
+                ["Registration", demo.reg],
+                ["Type", demo.type],
+                ["Altitude (MSL)", st.onGround ? "On ground" : `${msl.toLocaleString()} ft`],
+                ["Height above field", st.onGround ? "0 ft" : `${(msl - FIELD.elevFt).toLocaleString()} ft`],
+                ["Altitude source", st.onGround ? "ground" : "GNSS"],
+                ["Ground speed", `${Math.round(st.kt)} kt`],
+                ["Track", `${Math.round(st.hdg)}°`]
+            ];
+            const html = rows.map(([k, v]) => `<tr><th>${k}</th><td>${v}</td></tr>`).join("");
+            if (html !== infoHtml) { infoRows.innerHTML = html; infoHtml = html; }
+        }
+
+        // ── Cursor path ─────────────────────────────────────────────────
+        const START_PT = () => [W * 0.84, H * 0.58];
+        const PLANE_PT = () => demo.screen || START_PT();
+        const CLICK_PT = () => clickPt || PLANE_PT();
+        const CURSOR_KEYS = [
+            [0, START_PT], [SB.cursorIn, START_PT], [SB.click - 0.3, PLANE_PT], [SB.click, CLICK_PT], [SB.click + 1.2, CLICK_PT],
+            [SB.rot[0] - 0.1, () => btnPoint("turnCw")], [SB.rot[1] + 0.1, () => btnPoint("turnCw")],
+            [SB.high[0] - 0.1, () => btnPoint("tiltHigher")], [SB.high[1] + 0.1, () => btnPoint("tiltHigher")],
+            [SB.zin[0] - 0.1, () => btnPoint("zoomIn")], [SB.zin[1] + 0.1, () => btnPoint("zoomIn")],
+            [SB.zout[0] - 0.1, () => btnPoint("zoomOut")], [SB.zout[1] + 0.1, () => btnPoint("zoomOut")],
+            [SB.stop - 0.2, () => btnPoint("stop")], [SB.stop + 0.15, () => btnPoint("stop")],
+            [SB.reset - 0.3, () => btnPoint("reset")], [SB.cycle, () => btnPoint("reset")]
+        ];
+        function cursorAt(t) {
+            let i = 0;
+            while (i < CURSOR_KEYS.length - 2 && CURSOR_KEYS[i + 1][0] <= t) i++;
+            const [t0, f0] = CURSOR_KEYS[i], [t1, f1] = CURSOR_KEYS[i + 1];
+            const a = f0(), b = f1(), k = ease(clamp((t - t0) / Math.max(1e-3, t1 - t0), 0, 1));
+            return [lerp(a[0], b[0], k), lerp(a[1], b[1], k)];
+        }
+        const HOLDS = [["turnCw", SB.rot], ["tiltHigher", SB.high], ["zoomIn", SB.zin], ["zoomOut", SB.zout],
+                       ["stop", [SB.stop, SB.stop + 0.15]], ["reset", [SB.reset, SB.reset + 0.15]]];
+        const CLICKS = [SB.click, SB.stop, SB.reset];
+
+        function resetCycle() {
+            clickPt = null; frozenShot = null; ripplesDone = new Set();
+        }
+
+        // ── Frame ───────────────────────────────────────────────────────
+        function frame(now) {
+            if (!running) return;
+            raf = requestAnimationFrame(frame);
+            if (!W || !H) return;
+            const dt = Math.min(0.1, (now - lastNow) / 1000);
+            lastNow = now;
+            simS += dt * SIM_RATE;
+            const t = ((now - sbStart) / 1000) % SB.cycle;
+            if (t < lastT) resetCycle();
+            lastT = t;
+
+            const selected = t >= SB.click && t < SB.stop;
+            const sc = t * SIM_RATE;   // loop clock, in aircraft seconds
+            const states = FLIGHTS.map(f => flightState(f, sc, simS));
+            const dst = states[FLIGHTS.indexOf(demo)];
+            const shot = shotAt(t, { x: dst.p.x, y: dst.p.y, z: dst.p.z });
+            placeCamera(shot.tgt, shot.h, shot.e, shot.r);
+            trailDash.dashSize = trailDash.gapSize = 8 * worldPerPx(shot.r);
+
+            FLIGHTS.forEach((f, i) => drawFlight(f, states[i], selected, dt));
+            const shown = states.filter(st => st.visible).length, statusText = `Live · ${shown} aircraft`;
+            if (statusEl.textContent !== statusText) statusEl.textContent = statusText;
+            renderer.render(scene, camera);
+
+            // overlays
+            mock.classList.toggle("a3m-following", selected);
+            infoEl.classList.toggle("a3m-show", selected);
+            if (selected) { infoTitle.textContent = demo.reg; drawInfo(dst); }
+            barEl.querySelectorAll(".a3m-vb-move").forEach(b => b.classList.toggle("a3m-vb-off", selected));   // Move is off while following
+            for (const [act, [a, b]] of HOLDS) vbBtn(act).classList.toggle("a3m-vb-on", t >= a && t < b);
+
+            if (t >= SB.click && !clickPt) clickPt = PLANE_PT().slice();
+            const cp = cursorAt(t);
+            cursorEl.style.transform = `translate(${cp[0]}px, ${cp[1]}px)`;
+            cursorEl.classList.toggle("a3m-show", t >= SB.cursorIn && t < SB.cursorOut);
+            const pressing = HOLDS.some(([, [a, b]]) => t >= a && t < b) || CLICKS.some(c => t >= c && t < c + 0.15);
+            cursorEl.classList.toggle("a3m-press", pressing);
+            for (const c of CLICKS) if (t >= c && !ripplesDone.has(c)) {
+                ripplesDone.add(c);
+                rippleEl.style.left = cp[0] + "px"; rippleEl.style.top = cp[1] + "px";
+                rippleEl.classList.remove("a3m-go"); void rippleEl.offsetWidth; rippleEl.classList.add("a3m-go");
+            }
+        }
+
+        function start() {
+            if (running || !ready) return;
+            running = true;
+            sbStart = lastNow = performance.now();
+            lastT = -1;
+            resetCycle();
+            raf = requestAnimationFrame(frame);
+        }
+        function stop() {
+            running = false;
+            cancelAnimationFrame(raf);
+        }
+
+        async function init() {
+            if (initStarted) return;
+            initStarted = true;
+            try {
+                T = await import(THREE_URL);
+            } catch (err) {
+                console.warn("[3D AIRSPACE] preview could not load three.js:", err);
+                statusEl.textContent = "3D preview unavailable";
+                return;
+            }
+            _X = new T.Vector3(); _Y = new T.Vector3(); _Z = new T.Vector3(); _M = new T.Matrix4();
+            _QR = new T.Quaternion(); _AXZ = new T.Vector3(0, 0, 1); _V = new T.Vector3();
+            buildScene();
+            statusEl.textContent = `Live · ${FLIGHTS.length} aircraft`;
+            ready = true;
+            if (visible) start();
+        }
+
+        // Load three.js a little before the card arrives; run only while it's on screen (like the other previews)
+        new IntersectionObserver((entries) => { if (entries.some(e => e.isIntersecting)) init(); }, { rootMargin: "600px 0px" }).observe(mock);
+        new IntersectionObserver((entries) => {
+            entries.forEach((e) => { visible = e.isIntersecting; if (visible) start(); else stop(); });
+        }, { threshold: 0.3 }).observe(mock);
+    });
+    </script>
+    <!-- ══ /[3D AIRSPACE] Feature card preview ══════════════════════════ -->
 
 </body>
 </html>
