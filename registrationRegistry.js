@@ -84254,6 +84254,7 @@ const registrationRegistry = {
   "a34b16": "N311FS",
   "a34b17": "N311FT",
   "a34b1a": "N311FW",
+  "a34b1b": "N311FX",
   "a34b1e": "N311G",
   "a34b20": "N311GB",
   "a34b21": "N311GC",
