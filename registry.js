@@ -83500,6 +83500,7 @@ const aircraftRegistry = {
   "a66995": "A-I",
   "a6699a": "B-I",
   "a669a1": "A-I",
+  "a669a8": "C-II",
   "a669ac": "A-I",
   "a669b7": "C-III",
   "a669be": "B-I",
