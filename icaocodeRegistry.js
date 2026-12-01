@@ -38993,6 +38993,7 @@ const typeCodeRegistry = {
   'N311FL': 'HA4T',
   'N311FP': 'SR20',
   'N311FS': 'SR22',
+  'N311FX': 'E55P',
   'N311GC': 'BE9T',
   'N311GJ': 'SR22',
   'N311GR': 'C310',
