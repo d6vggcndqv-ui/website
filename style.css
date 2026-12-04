@@ -48,15 +48,16 @@ main{
     list-style: none; /* removes default list styling */
 }
 
-/* Public nav only (index.html, livemap.html, noiseinquiry.html) — centers the
-   3 links in the full navbar width and gives them their own spacing, independent
-   of the portal nav's .nav-links gap above. .navbar is position:fixed, which
-   already establishes the containing block needed for this to center correctly. */
+/* Public nav only (index.html, livemap.html, 3Dpublic.html, noiseinquiry.html)
+   [NAV CTA] no longer pinned to the centre of the navbar: the links now sit between the
+   logo and the buttons and use the same spacing as the portal nav, so the three buttons fit.
+   (was: position:absolute; left:50%; transform:translateX(-50%); gap:clamp(30px, 6vw, 90px)) */
 .nav-links-public {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    gap: clamp(30px, 6vw, 90px);
+    position: static;
+    transform: none;
+    flex: 1 1 auto;            /* [NAV CTA] see .nav-actions */
+    justify-content: flex-end;                 /* [NAV CTA] links sit next to the buttons (was center) */
+    margin-right: 10px;      /* [NAV CTA] space between "3D Airspace" and the first button */
 }
 
 .nav-links li a{ /* styles for the navigation links */
@@ -74,7 +75,8 @@ main{
 
 /* Portal / Logout call-to-action buttons (sibling to .nav-links, not part of it) */
 .nav-btn-primary,
-.nav-btn-secondary {
+.nav-btn-secondary,
+.nav-btn-cta {   /* [NAV CTA] blue buttons share the same shape */
     display: inline-block;
     text-decoration: none;
     font-size: 1rem;
@@ -87,16 +89,39 @@ main{
     cursor: pointer;
 }
 
-/* Portal button — filled, sits on public pages */
+/* Portal button — sits on public pages. [NAV CTA] light grey so the blue buttons stand out (was blue #0057ff) */
 .nav-btn-primary {
+    background-color: #eef0f3;
+    color: #1f2937;
+    border: 1px solid #d0d5dd;
+}
+
+.nav-btn-primary:hover {
+    background-color: #e2e5ea;
+    border-color: #b8bec8;
+}
+
+/* [NAV CTA] "Runway Vision in Action" and "Book a Demo" — blue, same look the Portal button had */
+.nav-btn-cta {
     background-color: #0057ff;
     color: #fff;
     border: 1px solid #0057ff;
 }
 
-.nav-btn-primary:hover {
+.nav-btn-cta:hover {
     background-color: #0046cc;
     border-color: #0046cc;
+}
+
+/* [NAV CTA] keeps the three buttons together on the right (and on the right of their own row if the navbar wraps).
+   The links and the buttons share the spare width, so the links sit centred between the logo and the buttons. */
+.nav-actions {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
 }
 
 /* Logout button — outline, sits on portal pages */
@@ -394,7 +419,7 @@ button[type="submit"]:hover {
             width: 100vw;
             height: 100vh;
             object-fit: cover;
-            z-index: -1; /* sits behind normal page content; sections with their own opaque background (hero, overview, how-it-works) naturally cover it where they overlap */
+            z-index: -1; /* sits behind normal page content; sections with their own opaque background (hero, overview, in-action) naturally cover it where they overlap */
             pointer-events: none;
             opacity: 0;
             transition: opacity 0.5s ease;
@@ -416,177 +441,139 @@ button[type="submit"]:hover {
             scroll-margin-top: 24px; /* small breathing room above the section when jumped to */
         }
 
-        .how-it-works-section {
-            scroll-margin-top: -20px; /* negative value = scroll a bit further down than the section's own top */
+        /* ── [IN ACTION] Runway Vision in Action (replaces How It Works) ──
+           Dark section with a horizontal, snap-scrolling row of videos.
+           --ia-w is each video's width: nearly the full screen width, but
+           never taller than the screen minus room for the heading. */
+        .ia-section {
+            --ia-w: min(88vw, calc((100vh - 190px) * 16 / 9));
+            scroll-margin-top: 0;
             text-align: center;
-            padding: 30px 8% 60px;
-            background: radial-gradient(ellipse 80% 90% at 50% 45%, rgba(0, 87, 255, 0.12) 0%, rgba(0, 87, 255, 0.04) 55%, rgba(0, 87, 255, 0) 100%), #fff;
-            overflow: hidden; /* keeps the gradient's edges clean within the section */
+            padding: 44px 0 56px;
+            background: #0b1220;
+            color: #fff;
         }
 
-        .how-it-works-section h2 {
+        .ia-section h2 {
             font-size: clamp(1.8rem, 3vw, 2.4rem);
             font-weight: 700;
-            margin: 8px 0 0;
+            margin: 0;
         }
 
-        .hiw-intro {
-            color: #555;
+        .ia-intro {
+            color: rgba(255, 255, 255, 0.7);
             font-size: 1.05rem;
             max-width: 640px;
             margin: 8px auto 0;
             line-height: 1.5;
         }
 
-        /* ── Diagram ─────────────────────────────────────────────────── */
-        .hiw-diagram-wrap {
+        .ia-carousel {
             position: relative;
-            z-index: 0;
-            max-width: 900px;
-            margin: 20px auto 0;
-            padding-bottom: 100px; /* reserves room for the System label, which sits absolutely positioned past the SVG's own bottom edge */
+            margin-top: 24px;
         }
 
-        .hiw-diagram {
-            width: 100%;
-            height: auto;
-            display: block;
-            overflow: visible;
+        .ia-track {
+            display: flex;
+            gap: 16px;
+            overflow-x: auto;
+            scroll-snap-type: x mandatory;
+            padding: 0 calc((100% - var(--ia-w)) / 2); /* first and last videos can sit in the middle */
+            overscroll-behavior-x: contain;
+            scrollbar-width: none;
         }
 
-        .hiw-plane {
-            font-size: 92px;
-            fill: #0057ff;
-            text-anchor: middle;
+        .ia-track::-webkit-scrollbar {
+            display: none;
         }
 
-        .hiw-arc {
-            fill: none;
-            stroke: #0057ff;
-            stroke-width: 3;
-            stroke-linecap: round;
-            opacity: 0;
-            transform-origin: 450px 130px;
-        }
-
-        .hiw-connector {
-            stroke: #c7d0da;
-            stroke-width: 2;
-            stroke-dasharray: 4 6;
-        }
-
-        .hiw-node {
-            fill: #0057ff;
-        }
-
-        .hiw-branch {
-            fill: none;
-            stroke: #0057ff;
-            stroke-width: 2.5;
-            stroke-linecap: round;
-            stroke-dasharray: 1;
-            stroke-dashoffset: 1;
-        }
-
-        .hiw-icon-group {
-            opacity: 0.25;
-            transform-box: fill-box;
-            transform-origin: center;
-        }
-
-        .hiw-icon-group .icon-shape {
-            stroke: #0057ff;
-            stroke-width: 1.8;
-            fill: none;
-        }
-
-        /* ── Step labels — sit beside their icons in the open space ─────
-           Anchored to the wrapper's own edges (left:0 / right:0 — not
-           arbitrary percentages) since that's the positioning style that
-           proved reliable for centering before. Width is kept narrow
-           enough that these never reach the icons or connecting lines,
-           regardless of screen size. */
-        .hiw-label {
-            position: absolute;
-            width: 190px;
-            opacity: 0;
-        }
-
-        .hiw-label.antenna {
-            left: 0;
-            top: 46%;
-            text-align: center;
-        }
-
-        .hiw-label.camera {
-            right: 0;
-            top: 46%;
-            text-align: center;
-        }
-
-        .hiw-label.system {
-            left: 0;
-            right: 0;
-            top: 76%;
-            width: 320px;
-            margin: 0 auto;
-            text-align: center;
-        }
-
-        .hiw-label h3 {
-            font-size: 1.1rem;
-            font-weight: 700;
-            margin: 0 0 8px;
-        }
-
-        .hiw-label p {
-            font-size: 0.95rem;
-            line-height: 1.55;
-            color: #555;
+        .ia-slide {
+            position: relative;
+            flex: 0 0 var(--ia-w);
+            aspect-ratio: 16 / 9;
             margin: 0;
+            border-radius: 14px;
+            overflow: hidden;
+            background: #000;
+            scroll-snap-align: center;
         }
 
-        /* ── Animation sequence — only runs while .play is present ─────
-           JS toggles .play on/off via IntersectionObserver, forcing a
-           reflow in between so the whole sequence restarts every time
-           the section re-enters the viewport. */
-        @keyframes hiwArcPulse {
-            0% { opacity: 0; transform: scale(0.6); }
-            45% { opacity: 1; transform: scale(1); }
-            100% { opacity: 0; transform: scale(1.3); }
+        .ia-slide video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
         }
 
-        @keyframes hiwDraw {
-            to { stroke-dashoffset: 0; }
+        /* Caption over the bottom of each video, on a dark fade so it reads on any footage */
+        .ia-caption {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            padding: 70px 28px 22px;
+            text-align: left;
+            background: linear-gradient(to top, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0) 100%);
+            pointer-events: none;
         }
 
-        @keyframes hiwPop {
-            0% { opacity: 0.25; transform: scale(0.8); }
-            100% { opacity: 1; transform: scale(1); }
+        .ia-caption strong {
+            font-size: clamp(1.05rem, 1.6vw, 1.4rem);
+            font-weight: 700;
         }
 
-        @keyframes hiwFade {
-            0% { opacity: 0; transform: translateY(8px); }
-            100% { opacity: 1; transform: translateY(0); }
+        .ia-caption span {
+            font-size: clamp(0.85rem, 1.1vw, 0.95rem);
+            color: rgba(255, 255, 255, 0.8);
         }
 
-        .how-it-works-section.play .hiw-arc.a1 { animation: hiwArcPulse 1s ease-out 0.1s 1 both; }
-        .how-it-works-section.play .hiw-arc.a2 { animation: hiwArcPulse 1s ease-out 0.3s 1 both; }
-        .how-it-works-section.play .hiw-arc.a3 { animation: hiwArcPulse 1s ease-out 0.5s 1 both; }
+        /* Arrows sit just inside the left/right edges of the centred video */
+        .ia-arrow {
+            position: absolute;
+            top: 50%;
+            z-index: 2;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            color: #fff;
+            cursor: pointer;
+            transform: translateY(-50%);
+            transition: background-color 0.2s ease, opacity 0.2s ease;
+        }
 
-        .how-it-works-section.play .hiw-branch.antenna { animation: hiwDraw 0.7s ease-out 0.6s forwards; }
-        .how-it-works-section.play .hiw-icon-group.antenna { animation: hiwPop 0.5s ease-out 1.2s forwards; }
+        .ia-arrow svg {
+            width: 22px;
+            height: 22px;
+        }
 
-        .how-it-works-section.play .hiw-branch.camera { animation: hiwDraw 0.7s ease-out 0.75s forwards; }
-        .how-it-works-section.play .hiw-icon-group.camera { animation: hiwPop 0.5s ease-out 1.35s forwards; }
+        .ia-arrow:hover {
+            background-color: rgba(0, 0, 0, 0.65);
+        }
 
-        .how-it-works-section.play .hiw-branch.to-system-a { animation: hiwDraw 0.7s ease-out 2s forwards; }
-        .how-it-works-section.play .hiw-branch.to-system-b { animation: hiwDraw 0.7s ease-out 2.15s forwards; }
-        .how-it-works-section.play .hiw-icon-group.system { animation: hiwPop 0.5s ease-out 2.85s forwards; }
+        .ia-prev {
+            left: calc((100% - var(--ia-w)) / 2 + 16px);
+        }
 
-        .how-it-works-section.play .hiw-label.antenna { animation: hiwFade 0.5s ease-out 1.4s forwards; }
-        .how-it-works-section.play .hiw-label.camera { animation: hiwFade 0.5s ease-out 1.55s forwards; }
-        .how-it-works-section.play .hiw-label.system { animation: hiwFade 0.5s ease-out 3.05s forwards; }
+        .ia-next {
+            right: calc((100% - var(--ia-w)) / 2 + 16px);
+        }
+
+        .ia-arrow.ia-hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        /* ── /[IN ACTION] ──────────────────────────────────────────────── */
 
         .features-heading {
             text-align: center;
@@ -601,7 +588,7 @@ button[type="submit"]:hover {
             grid-template-columns: 1fr 1fr;
             gap: 64px;
             align-items: center;
-            margin-top: 2%;
+            margin-top: 1%;
             background: linear-gradient(135deg, rgba(255, 255, 255, 0.42) 0%, rgba(255, 255, 255, 0.16) 100%);
             backdrop-filter: blur(16px) saturate(160%);
             -webkit-backdrop-filter: blur(16px) saturate(160%);
@@ -1825,9 +1812,16 @@ button[type="submit"]:hover {
     }
 
     .nav-btn-primary,
-    .nav-btn-secondary {
+    .nav-btn-secondary,
+    .nav-btn-cta {   /* [NAV CTA] */
         font-size: 0.9rem;
         padding: 6px 14px;
+    }
+
+    .nav-actions {   /* [NAV CTA] the three buttons share their own row, centred */
+        width: 100%;
+        justify-content: center;
+        gap: 8px;
     }
  
     /* body padding-top removed — no longer needed since .navbar isn't fixed */
@@ -1871,38 +1865,26 @@ button[type="submit"]:hover {
         padding: 8px 16px;
     }
  
-    /* How It Works */
-    .how-it-works-section {
-        min-height: 0;
-        padding: 60px 6% 70px;
+    /* [IN ACTION] (replaces the How It Works mobile rules) — wider videos, swipe instead of arrows */
+    .ia-section {
+        --ia-w: 84vw; /* a bit narrower so the next video peeks in at the edge */
+        padding: 40px 0 44px;
     }
 
-    .hiw-diagram-wrap {
-        margin-top: 40px;
-        padding-bottom: 0;
+    .ia-track {
+        gap: 10px;
     }
 
-    /* On mobile we hide the SVG diagram entirely and stack the three
-       steps as a simple list — same content, no illegible tiny diagram. */
-    .hiw-diagram {
+    .ia-slide {
+        border-radius: 10px;
+    }
+
+    .ia-caption {
+        padding: 40px 14px 12px;
+    }
+
+    .ia-arrow {
         display: none;
-    }
-
-    .hiw-label {
-        position: static !important;
-        left: auto !important;
-        right: auto !important;
-        top: auto !important;
-        transform: none !important;
-        width: 100% !important;
-        text-align: center !important;
-        margin-top: 28px;
-        opacity: 1 !important;
-        animation: none !important;
-    }
-
-    .hiw-label:first-of-type {
-        margin-top: 0;
     }
 
     /* Overview / post-hero */
