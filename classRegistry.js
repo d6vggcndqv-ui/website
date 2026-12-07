@@ -115661,6 +115661,7 @@ const classRegistry = {
   "a52116": "Single-Engine",
   "a52117": "Single-Engine",
   "a52118": "Single-Engine",
+  "a52119": "Turbine",
   "a5211c": "Single-Engine",
   "a5211d": "Single-Engine",
   "a52121": "Turbine",
