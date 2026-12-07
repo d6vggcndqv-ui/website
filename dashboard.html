@@ -170,6 +170,21 @@
         #airport-selector select { font-family: 'DM Sans', sans-serif; font-size: 14px; padding: 6px 10px; border: 1px solid #ccc; border-radius: 6px; background: #fff; }
         #btn-logout { font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 6px 14px; border: 1px solid #ccc; border-radius: 6px; background: #fff; cursor: pointer; margin-left: auto; display: none; }
         #btn-logout:hover { background: #f0f0f0; }
+
+        /* ── [NATIONAL/REGIONAL] Combined-view tables ─────────────── */
+        .table-wrap { overflow-x: auto; }
+        .summary-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .summary-table th { text-align: left; font-weight: 600; color: #666; font-size: 12px; padding: 6px 10px; border-bottom: 1px solid #e5e5e5; white-space: nowrap; }
+        .summary-table td { padding: 8px 10px; border-bottom: 1px solid #f0f0f0; white-space: nowrap; }
+        .summary-table th.num, .summary-table td.num { text-align: right; }
+        #summary-table tbody tr { cursor: pointer; }
+        #summary-table tbody tr:hover { background: #f7f7f7; }
+        .chg-up { color: #166534; }
+        .chg-down { color: #dc2626; }
+        .stale { color: #dc2626; font-weight: 500; }
+        .aacadg-table td.over { background: #fee2e2; color: #b91c1c; font-weight: 600; }
+        .aacadg-table .swatch { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 4px; }
+        .summary-note { font-size: 12px; color: #999; margin-top: 8px; }
      </style>
 </head>
 
@@ -248,11 +263,13 @@
                 <div class="metric-card"><div class="m-label">Takeoffs</div><div class="m-value" id="m-takeoffs">—</div></div>
                 <div class="metric-card"><div class="m-label">Landings</div><div class="m-value" id="m-landings">—</div></div>
                 <div class="metric-card"><div class="m-label">Touch &amp; Gos</div><div class="m-value" id="m-tng">—</div></div>
-                
+                <!-- [NATIONAL/REGIONAL] combined views only -->
+                <div class="metric-card" id="card-reporting" style="display:none;"><div class="m-label">Airports reporting</div><div class="m-value" id="m-reporting">—</div><div class="m-sub">Data in last 24 hrs</div></div>
+
             </div>
             
-            <div class="charts-grid">
-            
+            <div class="charts-grid" id="airport-charts">   <!-- [NATIONAL/REGIONAL] id added so combined views can hide this grid -->
+
                 <div class="chart-card">
                 <h2>AAC/ADG Count<span class="chart-range-label"></span></h2>
                 <div style="position:relative;width:100%;height:220px;">
@@ -312,8 +329,74 @@
                     </div>
                 </div>
                 </div>
-            
+
             </div>
+
+            <!-- ── [NATIONAL/REGIONAL] Combined-view cards (admin only) ──────────────
+                 Shown instead of #airport-charts when National or a region is selected. -->
+            <div class="charts-grid" id="combined-charts" style="display:none;">
+
+                <div class="chart-card full-width natural-height">
+                <h2>Airport summary<span class="chart-range-label"></span></h2>
+                <div class="table-wrap"><table class="summary-table" id="summary-table"></table></div>
+                <div class="summary-note">Click an airport to open its dashboard. Change compares with the previous period of the same length.</div>
+                </div>
+
+                <div class="chart-card">
+                <h2>Operations by airport<span class="chart-range-label"></span></h2>
+                <div class="dash-legend">
+                    <span><span class="swatch" style="background:#3b82f6"></span>Takeoff</span>
+                    <span><span class="swatch" style="background:#22c55e"></span>Landing</span>
+                    <span><span class="swatch" style="background:#f59e0b"></span>Touch &amp; Go</span>
+                </div>
+                <div style="position:relative;width:100%;height:220px;">
+                    <canvas id="chart-by-airport" role="img" aria-label="Bar chart of operations by airport">Operations by airport.</canvas>
+                </div>
+                </div>
+
+                <div class="chart-card">
+                <h2>Fleet mix by airport<span class="chart-range-label"></span></h2>
+                <div class="dash-legend">
+                    <span><span class="swatch" style="background:#60a5fa"></span>Single-Engine</span>
+                    <span><span class="swatch" style="background:#10b981"></span>Multi-Engine</span>
+                    <span><span class="swatch" style="background:#a855f7"></span>Turbine</span>
+                    <span><span class="swatch" style="background:#374151"></span>Rotorcraft</span>
+                </div>
+                <div style="position:relative;width:100%;height:220px;">
+                    <canvas id="chart-fleet-mix" role="img" aria-label="Percentage bar chart of aircraft class by airport">Fleet mix by airport.</canvas>
+                </div>
+                </div>
+
+                <div class="chart-card" id="card-by-region" style="display:none;">
+                <h2>Operations by region<span class="chart-range-label"></span></h2>
+                <div class="dash-legend">
+                    <span><span class="swatch" style="background:#3b82f6"></span>Takeoff</span>
+                    <span><span class="swatch" style="background:#22c55e"></span>Landing</span>
+                    <span><span class="swatch" style="background:#f59e0b"></span>Touch &amp; Go</span>
+                </div>
+                <div style="position:relative;width:100%;height:220px;">
+                    <canvas id="chart-by-region" role="img" aria-label="Bar chart of operations by region">Operations by region.</canvas>
+                </div>
+                </div>
+
+                <div class="chart-card full-width natural-height">
+                <h2>AAC/ADG by airport<span class="chart-range-label"></span></h2>
+                <div class="table-wrap"><table class="summary-table aacadg-table" id="aacadg-table"></table></div>
+                <div class="summary-note">Red cells are over 500 operations (the CDG threshold). Rotorcraft excluded, as on the airport dashboard.</div>
+                </div>
+
+                <div class="chart-card full-width">
+                <h2>Operations by day<span class="chart-range-label"></span></h2>
+                <div class="dash-legend" id="combined-day-legend"></div>
+                <div id="combined-by-day-scroll" style="position:relative;width:100%;height:220px;overflow-x:auto;overflow-y:hidden;">
+                    <div id="combined-by-day-inner" style="position:relative;height:220px;width:100%;">
+                        <canvas id="chart-combined-by-day" role="img" aria-label="Stacked bar chart of operations by day and airport">Operations by day, by airport.</canvas>
+                    </div>
+                </div>
+                </div>
+
+            </div>
+            <!-- ── /[NATIONAL/REGIONAL] ───────────────────────────────────────────── -->
             
             </div>
         </section>
@@ -334,7 +417,8 @@
    <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
-        import { getFirestore, collection, doc, getDoc, query, orderBy, where, getDocs } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+        import { getFirestore, collection, doc, getDoc, query, orderBy, where, getDocs, getCountFromServer, limit } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";   // [NATIONAL/REGIONAL] getCountFromServer, limit added
+        import { SCOPES, REGIONS, airportsFor } from './scopes.js';   // [NATIONAL/REGIONAL]
     
         const firebaseConfig = {
             apiKey: "AIzaSyDFl5lTFABQa7MvO0vt5R4rbzOtLtkScs0",
@@ -365,17 +449,22 @@
         }
         function updateAllTimeNote() {
             const note = document.getElementById('all-time-note');
+            // [NATIONAL/REGIONAL] combined views list their airports instead of a start date
+            if (currentScope) { note.textContent = 'Combined: ' + airportsFor(currentScope).map(a => a.toUpperCase()).join(', '); note.style.display = ''; return; }
             const start = ALL_TIME_START[currentCollection];
             if (start) { note.textContent = 'Since ' + start; note.style.display = ''; }
             else { note.style.display = 'none'; }
         }
         let currentCollection = 'flights';
+        let currentScope = null;   // [NATIONAL/REGIONAL] 'national' / region key when a combined view is selected, otherwise null
 
         // ── Per-airport time zone helpers (added for PNS) ───────────────────────
         // Everything on this page (today, hour-of-day, day buckets, weekday, date picker)
         // is evaluated in the airport's own time zone, not the viewer's browser zone.
         const TZ_BY_COLLECTION = { flights: 'America/New_York', flights_pou: 'America/New_York', flights_pns: 'America/Chicago' };
-        function tz() { return TZ_BY_COLLECTION[currentCollection] || 'America/New_York'; }
+        let tzOverride = null;   // [NATIONAL/REGIONAL] lets combined views evaluate each airport in its own zone
+        function tz() { return tzOverride || TZ_BY_COLLECTION[currentCollection] || 'America/New_York'; }
+        function inZone(zone, fn) { const prev = tzOverride; tzOverride = zone; try { return fn(); } finally { tzOverride = prev; } }   // [NATIONAL/REGIONAL]
         function tzParts(date) {
             const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz(), hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(date);
             const o = {};
@@ -418,11 +507,19 @@
                 const selector = document.getElementById('airport-selector');
                 selector.style.display = 'flex';
                 const select = document.getElementById('airport-select');
-                select.innerHTML = Object.entries(AIRPORT_LABELS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('');
+                // [NATIONAL/REGIONAL] Combined views grouped above the individual airports; default stays the first airport
+                select.innerHTML =
+                    '<optgroup label="Combined">' + Object.entries(SCOPES).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('') + '</optgroup>' +
+                    '<optgroup label="Airports">' + Object.entries(AIRPORT_LABELS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('') + '</optgroup>';
+                select.value = Object.keys(AIRPORT_LABELS)[0];
                 currentCollection = getCollectionName(select.value);
                 setAirportLogo(select.value);
                 updateAllTimeNote();
-                select.addEventListener('change', () => { currentCollection = getCollectionName(select.value); setAirportLogo(select.value); updateAllTimeNote(); refresh(activeDays); });
+                select.addEventListener('change', () => {
+                    currentScope = SCOPES[select.value] ? select.value : null;   // [NATIONAL/REGIONAL]
+                    if (!currentScope) currentCollection = getCollectionName(select.value);
+                    setAirportLogo(select.value); updateAllTimeNote(); applyScopeLayout(); refresh(activeDays);
+                });
             } else {
                 currentCollection = getCollectionName(profile.airport);
                 setAirportLogo(profile.airport);
@@ -930,6 +1027,330 @@
             });
         }
 
+        // ══ [NATIONAL/REGIONAL] Combined views (National / regions, admin only) ══════════════════
+        // Each airport is queried separately and evaluated in its own time zone; rows are tagged
+        // with _airport / _tz and merged. None of this runs when a single airport is selected.
+
+        const COMBINED_DAY_TZ = 'America/New_York';   // zone used only for the day labels on the combined by-day chart
+        const AIRPORT_COLORS = ['#6366f1', '#0ea5e9', '#f43f5e', '#14b8a6', '#eab308', '#8b5cf6', '#f97316', '#64748b'];
+        const CLASS_COLORS = { 'Single-Engine': '#60a5fa', 'Multi-Engine': '#10b981', 'Turbine': '#a855f7', 'Rotorcraft': '#374151' };
+        const EVENTS = ['Takeoff', 'Landing', 'Touch and Go'];
+        const EVENT_COLORS = { 'Takeoff': COLORS.takeoff, 'Landing': COLORS.landing, 'Touch and Go': COLORS.tng };
+
+        function applyScopeLayout() {
+            const combined = !!currentScope;
+            document.getElementById('airport-charts').style.display  = combined ? 'none' : '';
+            document.getElementById('combined-charts').style.display = combined ? '' : 'none';
+            document.getElementById('card-reporting').style.display  = combined ? '' : 'none';
+            document.getElementById('card-by-region').style.display  = currentScope === 'national' ? '' : 'none';
+        }
+
+        function zoneFor(airport) { return TZ_BY_COLLECTION[getCollectionName(airport)] || 'America/New_York'; }
+        // Same color for an airport in every combined view (based on its position in the National list)
+        function airportColor(airport) { const i = SCOPES.national.airports.indexOf(airport); return AIRPORT_COLORS[(i < 0 ? 0 : i) % AIRPORT_COLORS.length]; }
+
+        // Current and previous windows [startMs, endMs) for one airport; null = unbounded. Mirrors loadData / refreshForDate.
+        function windowsFor(airport, days, dateStr) {
+            return inZone(zoneFor(airport), () => {
+                if (dateStr) {
+                    const s = tzStartOfDayMs(dateStr);
+                    return { cur: [s, tzStartOfDayMs(addDaysYMD(dateStr, 1))], prev: [tzStartOfDayMs(addDaysYMD(dateStr, -1)), s] };
+                }
+                if (days === 1) {
+                    const s = tzStartOfDayMs(todayYMD());
+                    return { cur: [s, null], prev: [tzStartOfDayMs(addDaysYMD(todayYMD(), -1)), Date.now() - 86400000] };   // today so far vs. yesterday up to this time
+                }
+                if (days > 1) {
+                    const cutoff = new Date(); cutoff.setDate(cutoff.getDate() - days);
+                    const prevStart = new Date(cutoff); prevStart.setDate(prevStart.getDate() - days);
+                    return { cur: [cutoff.getTime(), null], prev: [prevStart.getTime(), cutoff.getTime()] };
+                }
+                return { cur: [null, null], prev: null };   // All time — no previous period
+            });
+        }
+        function rangeConstraints([s, e]) {
+            const c = [];
+            if (s != null) c.push(where('timestamp', '>=', new Date(s).toISOString()));
+            if (e != null) c.push(where('timestamp', '<',  new Date(e).toISOString()));
+            return c;
+        }
+
+        async function loadAirport(airport, days, dateStr) {
+            const col = collection(db, getCollectionName(airport));
+            const w = windowsFor(airport, days, dateStr);
+            const [snap, prevSnap, lastSnap] = await Promise.all([
+                getDocs(query(col, orderBy('timestamp', 'desc'), ...rangeConstraints(w.cur))),
+                w.prev ? getCountFromServer(query(col, ...rangeConstraints(w.prev))) : null,   // count only — cheap
+                getDocs(query(col, orderBy('timestamp', 'desc'), limit(1)))                    // latest event, for "Last data"
+            ]);
+            const zone = zoneFor(airport);
+            const rows = snap.docs.map(d => ({ ...d.data(), _airport: airport, _tz: zone }));
+            const events = { Takeoff: 0, Landing: 0, 'Touch and Go': 0 };
+            rows.forEach(r => { if (events[r.event] !== undefined) events[r.event]++; });
+            return {
+                airport, rows, events,
+                prevCount: prevSnap ? prevSnap.data().count : null,
+                lastTs: lastSnap.empty ? null : lastSnap.docs[0].data().timestamp
+            };
+        }
+
+        let combinedToken = 0;
+        async function refreshCombined(days, dateStr) {
+            const token = ++combinedToken;
+            const results = await Promise.all(airportsFor(currentScope).map(a => loadAirport(a, days, dateStr)));
+            if (token !== combinedToken || !currentScope) return;   // selection changed while loading
+            results.sort((a, b) => b.rows.length - a.rows.length);   // busiest first everywhere
+            const rows = results.flatMap(r => r.rows);
+            updateMetrics(rows);
+            updateReportingCard(results);
+            buildSummaryTable(results);
+            buildByAirportChart(results);
+            buildFleetMixChart(results);
+            buildByRegionChart(results);
+            buildAacAdgTable(results);
+            buildCombinedDayChart(rows, days, dateStr);
+            updateChartRangeLabels();
+        }
+
+        const isStale = ts => !ts || (Date.now() - new Date(ts).getTime()) > 86400000;
+        function timeAgo(ts) {
+            if (!ts) return 'No data';
+            const mins = Math.round((Date.now() - new Date(ts).getTime()) / 60000);
+            if (mins < 60) return mins + ' min ago';
+            const hrs = Math.round(mins / 60);
+            if (hrs < 48) return hrs + ' hr' + (hrs === 1 ? '' : 's') + ' ago';
+            return Math.round(hrs / 24) + ' days ago';
+        }
+
+        function updateReportingCard(results) {
+            const fresh = results.filter(r => !isStale(r.lastTs)).length;
+            document.getElementById('m-reporting').textContent = fresh + ' of ' + results.length;
+        }
+
+        // Same rule as the airport dashboard's CDG summary: categories over AAC_ADG_THRESHOLD, Rotorcraft and n/a excluded
+        function aacAdgCounts(rows) {
+            const counts = {};
+            rows.forEach(r => {
+                if (!r.aircraftType || r.aircraftType === 'Rotorcraft' || r.aircraftType === 'n/a') return;
+                counts[r.aircraftType] = (counts[r.aircraftType] || 0) + 1;
+            });
+            return counts;
+        }
+        function cdgFor(rows) {
+            return Object.entries(aacAdgCounts(rows)).filter(e => e[1] > AAC_ADG_THRESHOLD).sort((a, b) => b[1] - a[1]).map(e => e[0]);
+        }
+
+        function buildSummaryTable(results) {
+            const table = document.getElementById('summary-table');
+            const head = `<thead><tr><th>Airport</th><th class="num">Ops</th><th class="num">Takeoffs</th><th class="num">Landings</th><th class="num">T&amp;Gs</th><th class="num">T&amp;G %</th><th class="num">Change</th><th>CDG</th><th>Last data</th></tr></thead>`;
+            const body = results.map(r => {
+                const ops = r.rows.length;
+                const tngPct = ops ? Math.round(r.events['Touch and Go'] / ops * 100) + '%' : '—';
+                let chg = '—', chgClass = '';
+                if (r.prevCount > 0) {
+                    const pct = Math.round((ops - r.prevCount) / r.prevCount * 100);
+                    chg = (pct > 0 ? '+' : pct < 0 ? '−' : '') + Math.abs(pct) + '%';
+                    chgClass = pct > 0 ? 'chg-up' : pct < 0 ? 'chg-down' : '';
+                }
+                const cdg = cdgFor(r.rows).join(', ') || '—';
+                return `<tr data-airport="${r.airport}">
+                    <td>${AIRPORT_LABELS[r.airport] || r.airport.toUpperCase()}</td>
+                    <td class="num">${ops.toLocaleString()}</td>
+                    <td class="num">${r.events.Takeoff.toLocaleString()}</td>
+                    <td class="num">${r.events.Landing.toLocaleString()}</td>
+                    <td class="num">${r.events['Touch and Go'].toLocaleString()}</td>
+                    <td class="num">${tngPct}</td>
+                    <td class="num ${chgClass}">${chg}</td>
+                    <td>${cdg}</td>
+                    <td class="${isStale(r.lastTs) ? 'stale' : ''}">${timeAgo(r.lastTs)}</td>
+                </tr>`;
+            }).join('');
+            table.innerHTML = head + '<tbody>' + body + '</tbody>';
+            // Click a row → switch the dropdown to that airport (runs the normal airport change handler)
+            table.querySelectorAll('tbody tr').forEach(tr => tr.addEventListener('click', () => {
+                const select = document.getElementById('airport-select');
+                select.value = tr.dataset.airport;
+                select.dispatchEvent(new Event('change'));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }));
+        }
+
+        // Shared horizontal stacked bar (takeoff / landing / T&G) used by "by airport" and "by region"
+        function buildEventBars(key, canvasId, labels, eventRows) {
+            destroyChart(key);
+            charts[key] = new Chart(document.getElementById(canvasId), {
+                plugins: [ChartDataLabels],
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: EVENTS.map(ev => ({ label: ev, data: eventRows.map(e => e[ev]), backgroundColor: EVENT_COLORS[ev], stack: 'a' }))
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            display: (ctx) => ctx.datasetIndex === EVENTS.length - 1,
+                            anchor: 'end', align: 'end',
+                            formatter: (value, ctx) => ctx.chart.data.datasets.reduce((sum, ds) => sum + (ds.data[ctx.dataIndex] || 0), 0).toLocaleString(),
+                            font: { size: 11 }, color: '#444'
+                        }
+                    },
+                    layout: { padding: { right: 40 } },
+                    scales: {
+                        x: { stacked: true, grid: { color: 'rgba(0,0,0,0.06)' }, ticks: { maxTicksLimit: 5 } },
+                        y: { stacked: true, grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function buildByAirportChart(results) {
+            buildEventBars('byairport', 'chart-by-airport', results.map(r => r.airport.toUpperCase()), results.map(r => r.events));
+        }
+
+        function buildByRegionChart(results) {
+            if (currentScope !== 'national') { destroyChart('byregion'); return; }
+            const byAirport = Object.fromEntries(results.map(r => [r.airport, r.events]));
+            const regions = Object.values(REGIONS).map(reg => {
+                const e = { Takeoff: 0, Landing: 0, 'Touch and Go': 0 };
+                reg.airports.forEach(a => { if (byAirport[a]) EVENTS.forEach(ev => e[ev] += byAirport[a][ev]); });
+                return { name: reg.name, e, total: EVENTS.reduce((s, ev) => s + e[ev], 0) };
+            }).sort((a, b) => b.total - a.total);
+            buildEventBars('byregion', 'chart-by-region', regions.map(r => r.name), regions.map(r => r.e));
+        }
+
+        function buildFleetMixChart(results) {
+            destroyChart('fleetmix');
+            const classes = Object.keys(CLASS_COLORS);
+            const raw = results.map(r => {
+                const c = Object.fromEntries(classes.map(k => [k, 0]));
+                r.rows.forEach(row => { if (c[row.class] !== undefined) c[row.class]++; });
+                return c;
+            });
+            const totals = raw.map(c => classes.reduce((s, k) => s + c[k], 0));
+            charts['fleetmix'] = new Chart(document.getElementById('chart-fleet-mix'), {
+                plugins: [ChartDataLabels],
+                type: 'bar',
+                data: {
+                    labels: results.map(r => r.airport.toUpperCase()),
+                    datasets: classes.map(k => ({
+                        label: k,
+                        data: raw.map((c, i) => totals[i] ? c[k] / totals[i] * 100 : 0),
+                        counts: raw.map(c => c[k]),
+                        backgroundColor: CLASS_COLORS[k], stack: 'a'
+                    }))
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: ${Math.round(ctx.raw)}% (${ctx.dataset.counts[ctx.dataIndex].toLocaleString()})` } },
+                        datalabels: {
+                            display: (ctx) => ctx.dataset.data[ctx.dataIndex] >= 8,   // skip slivers too thin to label
+                            formatter: (v) => Math.round(v) + '%',
+                            font: { size: 10 }, color: '#fff'
+                        }
+                    },
+                    scales: {
+                        x: { stacked: true, max: 100, grid: { color: 'rgba(0,0,0,0.06)' }, ticks: { callback: (v) => v + '%', maxTicksLimit: 5 } },
+                        y: { stacked: true, grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function buildAacAdgTable(results) {
+            const perAirport = results.map(r => aacAdgCounts(r.rows));
+            const present = new Set(perAirport.flatMap(c => Object.keys(c)));
+            // Column order follows CAT_COLORS (A-I → D-VI, Unknown); anything unexpected goes at the end
+            const cats = Object.keys(CAT_COLORS).filter(c => present.has(c))
+                .concat([...present].filter(c => !(c in CAT_COLORS)).sort());
+            const head = '<thead><tr><th>Airport</th>' +
+                cats.map(c => `<th class="num"><span class="swatch" style="background:${CAT_COLORS[c] || '#888888'}"></span>${c}</th>`).join('') +
+                '</tr></thead>';
+            const body = results.map((r, i) => '<tr><td>' + r.airport.toUpperCase() + '</td>' +
+                cats.map(c => {
+                    const n = perAirport[i][c] || 0;
+                    return `<td class="num${n > AAC_ADG_THRESHOLD ? ' over' : ''}">${n ? n.toLocaleString() : ''}</td>`;
+                }).join('') + '</tr>').join('');
+            document.getElementById('aacadg-table').innerHTML = cats.length
+                ? head + '<tbody>' + body + '</tbody>'
+                : '<tbody><tr><td>No AAC/ADG data for this range.</td></tr></tbody>';
+        }
+
+        // Operations by day, stacked by airport. Each operation is bucketed in its own airport's local day.
+        function buildCombinedDayChart(rows, days, dateStr) {
+            destroyChart('combinedday');
+            let numDays;
+            if (dateStr) numDays = 1;
+            else if (days > 0) numDays = days;
+            else if (rows.length === 0) numDays = 1;
+            else {
+                const earliest = rows.reduce((min, r) => Math.min(min, new Date(r.timestamp).getTime()), Infinity);
+                numDays = Math.max(1, Math.ceil((Date.now() - earliest) / 86400000) + 1);
+            }
+            const airports = airportsFor(currentScope);
+            const labels = [];
+            const byDay = {};
+            inZone(COMBINED_DAY_TZ, () => {
+                for (let i = numDays - 1; i >= 0; i--) {
+                    const key = dayKey(dateStr ? dateStr : addDaysYMD(todayYMD(), -i));
+                    labels.push(key);
+                    byDay[key] = {};
+                }
+            });
+            rows.forEach(r => {
+                const key = new Date(r.timestamp).toLocaleDateString('en-US', { month: 'numeric', day: 'numeric', timeZone: r._tz });
+                if (byDay[key]) byDay[key][r._airport] = (byDay[key][r._airport] || 0) + 1;
+            });
+
+            document.getElementById('combined-day-legend').innerHTML = airports
+                .map(a => `<span><span class="swatch" style="background:${airportColor(a)}"></span>${a.toUpperCase()}</span>`).join('');
+
+            charts['combinedday'] = new Chart(document.getElementById('chart-combined-by-day'), {
+                plugins: [ChartDataLabels],
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: airports.map(a => ({ label: a.toUpperCase(), data: labels.map(l => byDay[l]?.[a] || 0), backgroundColor: airportColor(a), stack: 'a' }))
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            display: (ctx) => ctx.datasetIndex === airports.length - 1,
+                            anchor: 'end', align: 'end',
+                            formatter: (value, ctx) => ctx.chart.data.datasets.reduce((sum, ds) => sum + (ds.data[ctx.dataIndex] || 0), 0),
+                            font: { size: 11 }, color: '#444'
+                        }
+                    },
+                    layout: { padding: { top: 24 } },
+                    scales: {
+                        x: { stacked: true, grid: { display: false }, ticks: { maxRotation: 45, autoSkip: false } },
+                        y: { stacked: true, grid: { color: 'rgba(0,0,0,0.06)' }, ticks: { maxTicksLimit: 5 } }
+                    }
+                }
+            });
+            // Same horizontal-scroll behavior as the airport by-day chart
+            const WINDOW_DAYS = 45;
+            const scrollEl = document.getElementById('combined-by-day-scroll');
+            const innerEl = document.getElementById('combined-by-day-inner');
+            setTimeout(() => {
+                if (numDays > WINDOW_DAYS) {
+                    const outerWidth = scrollEl.clientWidth || scrollEl.getBoundingClientRect().width;
+                    innerEl.style.width = Math.round(outerWidth * numDays / WINDOW_DAYS) + 'px';
+                    scrollEl.scrollLeft = scrollEl.scrollWidth;
+                } else {
+                    innerEl.style.width = '100%';
+                }
+            }, 0);
+        }
+        // ══ /[NATIONAL/REGIONAL] ═══════════════════════════════════════════════════════════════
+
         function getRangeLabel() {
             const picker = document.getElementById('dash-date-picker').value;
             if (picker) {
@@ -939,7 +1360,7 @@
             const activeBtn = document.querySelector('.range-btn.active');
             const label = activeBtn ? activeBtn.textContent : 'Today';
             const days = activeBtn ? parseInt(activeBtn.dataset.days) : 1;
-            const start = ALL_TIME_START[currentCollection];
+            const start = currentScope ? null : ALL_TIME_START[currentCollection];   // [NATIONAL/REGIONAL] no single start date for combined views
             if (days === 0 && start) return label + ', Since ' + start;
             return label;
         }
@@ -956,6 +1377,7 @@
         }
 
         async function refresh(days) {
+            if (currentScope) return refreshCombined(days, null);   // [NATIONAL/REGIONAL]
             const rows = await loadData(days);
             updateMetrics(rows);
             buildDayChart(rows, days);
@@ -970,6 +1392,7 @@
         }
     
         async function refreshForDate(dateStr) {
+            if (currentScope) return refreshCombined(1, dateStr);   // [NATIONAL/REGIONAL]
             const start = new Date(tzStartOfDayMs(dateStr));
             const end   = new Date(tzStartOfDayMs(addDaysYMD(dateStr, 1)) - 1);
             const constraints = [
@@ -1019,7 +1442,7 @@
             const days = activeBtn ? parseInt(activeBtn.dataset.days) : 1;
             if (days === 1) return 'Flight Operations — Today, ' + new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: tz() });
             if (days === 0) {
-                const start = ALL_TIME_START[currentCollection];
+                const start = currentScope ? null : ALL_TIME_START[currentCollection];   // [NATIONAL/REGIONAL]
                 return 'Flight Operations — All Time' + (start ? ' (Since ' + start + ')' : '');
             }
             const end = new Date();
@@ -1030,7 +1453,7 @@
         }
 
         document.getElementById('btn-export-pdf').addEventListener('click', async () => {
-            const title = getPrintTitle();
+            const title = (currentScope ? SCOPES[currentScope].name + ' ' : '') + getPrintTitle();   // [NATIONAL/REGIONAL] e.g. "National Flight Operations — ..."
             const btn = document.getElementById('btn-export-pdf');
             btn.textContent = 'Generating...';
             btn.disabled = true;
@@ -1069,10 +1492,12 @@
                 // Force every card to the same fixed height first (matching how the on-screen grid stretches
                 // cards in a row to match each other) so cards with wrapped legends don't distort row heights.
                 const cards = Array.from(document.querySelectorAll('.chart-card')).filter(c => c.offsetParent !== null);
-                const naturalHeights = cards.map(c => c.getBoundingClientRect().height);
+                // [NATIONAL/REGIONAL] table cards (.natural-height) keep their own height instead of setting/receiving the uniform height
+                const sizedCards = cards.filter(c => !c.classList.contains('natural-height'));
+                const naturalHeights = sizedCards.map(c => c.getBoundingClientRect().height);
                 const uniformHeightPx = Math.max(...naturalHeights);
-                const originalStyles = cards.map(c => ({ height: c.style.height, overflow: c.style.overflow }));
-                cards.forEach(c => {
+                const originalStyles = sizedCards.map(c => ({ height: c.style.height, overflow: c.style.overflow }));
+                sizedCards.forEach(c => {
                     c.style.height = uniformHeightPx + 'px';
                     c.style.overflow = 'hidden';
                 });
@@ -1118,7 +1543,7 @@
                     }
                 }
 
-                cards.forEach((c, i) => {
+                sizedCards.forEach((c, i) => {   // [NATIONAL/REGIONAL] matches sizedCards above
                     c.style.height = originalStyles[i].height;
                     c.style.overflow = originalStyles[i].overflow;
                 });

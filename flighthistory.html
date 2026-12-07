@@ -221,6 +221,21 @@
                 /* [TOA DEMO] larger Torrance logo, top-aligned with the title so the navbar doesn't cover it */
         #page-airport-logo[src$="toa-logo.png"] { height: 72px; top: 6px; transform: none; }
 
+        /* [ROUTE] route tag shown after the registration, e.g. PNS-IAD */
+        .fh-route-tag {
+            display: inline-block;
+            margin-left: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+            padding: 1px 8px;
+            border-radius: 99px;
+            background: #f1f5f9;
+            color: #334155;
+            border: 1px solid #e2e8f0;
+            vertical-align: 1px;
+        }
+
     </style>
 </head>
 
@@ -343,6 +358,7 @@
                 <table id="flight-table">
                 <thead>
                     <tr>
+                    <th id="th-airport" style="display:none;">Airport</th>   <!-- [NATIONAL/REGIONAL] combined views only -->
                     <th>Date</th>
                     <th>Time</th>
                     <th>Registration</th>
@@ -378,6 +394,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
     import { getFirestore, collection, doc, getDoc, query, orderBy, where, getDocs } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+    import { SCOPES, airportsFor } from './scopes.js';   // [NATIONAL/REGIONAL]
     
     const firebaseConfig = {
         apiKey: "AIzaSyDFl5lTFABQa7MvO0vt5R4rbzOtLtkScs0",
@@ -407,12 +424,15 @@
     // Added alongside currentCollection so the track lookup knows which
     // tracks_<airport> collection to query.
     let currentAirportKey = 'owd';
+    let currentScope = null;   // [NATIONAL/REGIONAL] 'national' / region key when a combined view is selected, otherwise null
 
     // ── Per-airport time zone helpers (added for PNS) ───────────────────────
     // "Today" and the From/To date filters are evaluated in the airport's own
     // time zone, not the viewer's browser zone.
     const TZ_BY_COLLECTION = { flights: 'America/New_York', flights_pou: 'America/New_York', flights_pns: 'America/Chicago' };
-    function tz() { return TZ_BY_COLLECTION[currentCollection] || 'America/New_York'; }
+    let tzOverride = null;   // [NATIONAL/REGIONAL] lets combined views evaluate each airport in its own zone
+    function tz() { return tzOverride || TZ_BY_COLLECTION[currentCollection] || 'America/New_York'; }
+    function inZone(zone, fn) { const prev = tzOverride; tzOverride = zone; try { return fn(); } finally { tzOverride = prev; } }   // [NATIONAL/REGIONAL]
     function tzParts(date) {
         const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz(), hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(date);
         const o = {};
@@ -457,11 +477,20 @@
                 const selector = document.getElementById('airport-selector');
                 selector.style.display = 'flex';
                 const select = document.getElementById('airport-select');
-                select.innerHTML = Object.entries(AIRPORT_LABELS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('');
+                // [NATIONAL/REGIONAL] Combined views grouped above the individual airports; default stays the first airport
+                select.innerHTML =
+                    '<optgroup label="Combined">' + Object.entries(SCOPES).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('') + '</optgroup>' +
+                    '<optgroup label="Airports">' + Object.entries(AIRPORT_LABELS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('') + '</optgroup>';
+                select.value = Object.keys(AIRPORT_LABELS)[0];
                 currentCollection = getCollectionName(select.value);
                 currentAirportKey = select.value;
                 setAirportLogo(select.value);
-                select.addEventListener('change', () => { currentCollection = getCollectionName(select.value); currentAirportKey = select.value; setAirportLogo(select.value); const { from, to } = todayRange(); loadAll(from, to); });
+                select.addEventListener('change', () => {
+                    currentScope = SCOPES[select.value] ? select.value : null;   // [NATIONAL/REGIONAL]
+                    if (!currentScope) { currentCollection = getCollectionName(select.value); currentAirportKey = select.value; }
+                    document.getElementById('th-airport').style.display = currentScope ? '' : 'none';   // [NATIONAL/REGIONAL]
+                    setAirportLogo(select.value); const { from, to } = todayRange(); loadAll(from, to);
+                });
             } else {
                 currentCollection = getCollectionName(profile.airport);
                 currentAirportKey = profile.airport;
@@ -538,14 +567,16 @@
         const start = (currentPage - 1) * PAGE_SIZE;
         const pageRows = filteredRows.slice(start, start + PAGE_SIZE);
         const totalPages = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
-    
+        const cols = currentScope ? 9 : 8;   // [NATIONAL/REGIONAL] extra Airport column in combined views
+
         tbody.innerHTML = pageRows.length === 0
-        ? '<tr><td colspan="8" style="color:#999;padding:2rem 14px;">No results found.</td></tr>'
+        ? `<tr><td colspan="${cols}" style="color:#999;padding:2rem 14px;">No results found.</td></tr>`
         : pageRows.map(r => `
             <tr class="fh-row" data-fh-row="${r.docId}" onclick="window._fhToggleRow('${r.docId}', event)">
+                ${currentScope ? `<td>${(r._airport || '').toUpperCase()}</td>` : ''}
                 <td>${r.date}</td>
                 <td>${r.time}</td>
-                <td>${r.registration}<span data-camera-slot="${r.docId}"></span></td>
+                <td>${r.registration}${r.route ? `<span class="fh-route-tag" title="${r.routeCallsign || ''}">${r.route}</span>` : ''}<span data-camera-slot="${r.docId}"></span></td>
                 <td><span class="badge ${badgeClass(r.event)}">${r.event}</span></td>
                 <td>${r.runway || 'n/a'}</td>
                 <td>${r.aircraftType}</td>
@@ -553,7 +584,7 @@
                 <td>${r.class || 'n/a'}</td>
             </tr>${expandedDocId === r.docId ? `
             <tr class="fh-expand-row" data-fh-expand="${r.docId}">
-                <td colspan="8">
+                <td colspan="${cols}">
                     <div class="fh-expand-panel" id="fh-panel-${r.docId}">Loading…</div>
                 </td>
             </tr>` : ''}`).join('');
@@ -563,8 +594,12 @@
         btnNext.disabled = currentPage >= totalPages;
         meta.textContent = `Showing ${filteredRows.length} result${filteredRows.length !== 1 ? 's' : ''}`;
 
-        if (currentCollection === 'flights_pou') {
+        if (!currentScope && currentCollection === 'flights_pou') {   // [NATIONAL/REGIONAL] !currentScope added
             attachCameraIcons(pageRows, { flagMissing: true });
+        } else if (currentScope) {
+            // [NATIONAL/REGIONAL] camera icons for the POU rows only
+            const pouRows = pageRows.filter(r => r._airport === 'pou');
+            if (pouRows.length) attachCameraIcons(pouRows, { flagMissing: true });
         }
 
         // If a row is expanded and present on this page, populate its panel.
@@ -592,7 +627,7 @@
     // the track's start/end window.
     async function findMatchingTrack(row) {
         try {
-            const tracksCol = getTracksCollectionName(currentAirportKey);
+            const tracksCol = getTracksCollectionName(row._airport || currentAirportKey);   // [NATIONAL/REGIONAL] row's own airport in combined views
             const q = query(
                 collection(db, tracksCol),
                 where('registration', '==', row.registration),
@@ -660,7 +695,7 @@
         // Fee status — only applicable to landings that processRow resolves
         // to an actual fee (based/exempt/non-turbine landings show nothing).
         // PNS: fee files loaded on this page are POU-specific, so no fee block for PNS until it has its own schedule.
-        const feeInfo = (row.event === 'Landing' && currentAirportKey !== 'pns') ? processRow(row, row.docId) : null;
+        const feeInfo = (row.event === 'Landing' && (row._airport || currentAirportKey) !== 'pns') ? processRow(row, row.docId) : null;   // [NATIONAL/REGIONAL] row's own airport
         const feeHtml = !feeInfo ? '' : (feeInfo.needsReview
             ? `<div class="fh-fee-block">
                    <div class="fh-fee-heading">Landing Fee</div>
@@ -696,7 +731,7 @@
         trackEl.innerHTML = `
             <div class="fh-track-thumb" id="${mapId}"></div>
             <a class="fh-track-link" target="_blank" rel="noopener"
-               href="noiseabatement.html?airport=${currentAirportKey}&track=${track.docId}">View full track →</a>`;
+               href="noiseabatement.html?airport=${row._airport || currentAirportKey}&track=${track.docId}">View full track →</a>`;   // [NATIONAL/REGIONAL] link uses the row's own airport
         renderTrackThumb(mapId, track);
     }
     
@@ -712,6 +747,10 @@
         // Airport-time-zone boundaries for the From/To filters (computed once, not per row)
         const fromTs = from ? tzStartOfDayMs(from) : null;
         const toTs   = to   ? tzEndOfDayMs(to)     : null;
+        // [NATIONAL/REGIONAL] combined views check each row against its own airport's local day
+        const boundsByZone = {};
+        const boundsFor = zone => boundsByZone[zone] || (boundsByZone[zone] = inZone(zone, () => ({
+            f: from ? tzStartOfDayMs(from) : null, t: to ? tzEndOfDayMs(to) : null })));
 
         filteredRows = allRows.filter(r => {
         if (event    && r.event !== event) return false;
@@ -726,8 +765,9 @@
             // shifts the "from" boundary by your UTC offset. Anchor both
             // ends to local time explicitly.
             const ts = new Date(r.timestamp).getTime();
-            if (fromTs !== null && ts < fromTs) return false;
-            if (toTs   !== null && ts > toTs)   return false;
+            const b = r._tz ? boundsFor(r._tz) : { f: fromTs, t: toTs };   // [NATIONAL/REGIONAL]
+            if (b.f !== null && ts < b.f) return false;
+            if (b.t !== null && ts > b.t) return false;
         }
         return true;
         });
@@ -736,7 +776,43 @@
         renderPage();
     }
     
-    async function loadAll(fromISO, toISO) {
+    // ── [NATIONAL/REGIONAL] Combined feed ─────────────────────────────────────
+    // Queries each airport in the scope with its own local-day bounds, tags rows with
+    // _airport / _tz, and merges them newest first. fromYMD/toYMD: undefined = today,
+    // null = unbounded, 'YYYY-MM-DD' = that day.
+    let combinedToken = 0;
+    async function loadCombined(fromYMD, toYMD) {
+        const token = ++combinedToken;
+        try {
+            meta.textContent = 'Loading...';
+            const lists = await Promise.all(airportsFor(currentScope).map(async airport => {
+                const col = getCollectionName(airport);
+                const zone = TZ_BY_COLLECTION[col] || 'America/New_York';
+                const [f, t] = inZone(zone, () => {
+                    const fy = fromYMD === undefined ? todayYMD() : fromYMD;
+                    const ty = toYMD === undefined ? todayYMD() : toYMD;
+                    return [fy ? new Date(tzStartOfDayMs(fy)).toISOString() : null, ty ? new Date(tzEndOfDayMs(ty)).toISOString() : null];
+                });
+                const constraints = [orderBy('timestamp', 'desc')];
+                if (f) constraints.push(where('timestamp', '>=', f));
+                if (t) constraints.push(where('timestamp', '<=', t));
+                const snap = await getDocs(query(collection(db, col), ...constraints));
+                return snap.docs.map(d => ({ ...d.data(), docId: d.id, _airport: airport, _tz: zone }));
+            }));
+            if (token !== combinedToken || !currentScope) return;   // selection changed while loading
+            allRows = lists.flat().sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            filteredRows = [...allRows];
+            currentPage = 1;
+            renderPage();
+        } catch (err) {
+            console.error(err);
+            meta.textContent = 'Error loading data.';
+        }
+    }
+    // ── /[NATIONAL/REGIONAL] ──────────────────────────────────────────────────
+
+    async function loadAll(fromISO, toISO, fromYMD, toYMD) {
+        if (currentScope) return loadCombined(fromYMD, toYMD);   // [NATIONAL/REGIONAL] fromYMD/toYMD only used here
         try {
         meta.textContent = 'Loading...';
         const constraints = [orderBy('timestamp', 'desc')];
@@ -765,7 +841,7 @@
         const to   = document.getElementById('filter-to').value;
         const fromISO = from ? new Date(tzStartOfDayMs(from)).toISOString() : null;
         const toISO   = to   ? new Date(tzEndOfDayMs(to)).toISOString() : null;
-        loadAll(fromISO, toISO).then(() => applyFilters());
+        loadAll(fromISO, toISO, from || null, to || null).then(() => applyFilters());   // [NATIONAL/REGIONAL] dates also passed as YYYY-MM-DD for combined views
     });
     
     document.getElementById('btn-reset').addEventListener('click', () => {
@@ -785,8 +861,9 @@
     
     document.getElementById('btn-export').addEventListener('click', () => {
         if (filteredRows.length === 0) return;
-        const headers = ['Date', 'Time', 'Registration', 'Event', 'Runway', 'Aircraft Type', 'Category', 'Class'];
+        const headers = [...(currentScope ? ['Airport'] : []), 'Date', 'Time', 'Registration', 'Event', 'Runway', 'Aircraft Type', 'Category', 'Class'];   // [NATIONAL/REGIONAL] Airport column
         const rows = filteredRows.map(r => [
+        ...(currentScope ? [(r._airport || '').toUpperCase()] : []),   // [NATIONAL/REGIONAL]
         r.date,
         r.time,
         r.registration,
@@ -801,7 +878,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `flight-history-${new Date().toLocaleDateString('en-US').replace(/\//g, '-')}.csv`;
+        a.download = `flight-history-${currentScope ? currentScope + '-' : ''}${new Date().toLocaleDateString('en-US').replace(/\//g, '-')}.csv`;
         a.click();
         URL.revokeObjectURL(url);
     });
