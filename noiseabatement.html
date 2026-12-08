@@ -1026,6 +1026,7 @@
                     selector.style.display = 'flex';
                     const select = document.getElementById('airport-select');
                     select.innerHTML = Object.entries(AIRPORT_LABELS)
+                        .filter(([k]) => k !== 'demo_toa')
                         .map(([k, v]) => `<option value="${k}">${v}</option>`).join('');
                     // Honour airport from noise inquiry deep link if present
                     if (window._deepLinkAirport && AIRPORT_COLLECTIONS[window._deepLinkAirport]) {
