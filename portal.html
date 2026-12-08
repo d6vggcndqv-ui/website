@@ -217,6 +217,7 @@
         import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
         import { getAuth, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
         import { getFirestore, doc, getDoc, collection, query, where, getCountFromServer } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+        import { SCOPES, airportsFor } from './scopes.js';   // [NATIONAL/REGIONAL]
 
         const firebaseConfig = {
             apiKey: "AIzaSyDFl5lTFABQa7MvO0vt5R4rbzOtLtkScs0",
@@ -258,8 +259,15 @@
             },
         };
 
+        // [NATIONAL/REGIONAL] Hero/logo/map for aggregate views. hero left blank → gray placeholder; drop in an image later if wanted.
+        const SCOPE_INFO = {
+            national:  { hero: '', logo: 'logo.png', mapUrl: 'https://map.fl-technologies-data.com/tar1090/?lat=36.5&lon=-79.5&zoom=5' },
+            northeast: { hero: '', logo: 'logo.png', mapUrl: 'https://map.fl-technologies-data.com/tar1090/?lat=41.9&lon=-72.5&zoom=8' },
+            southeast: { hero: '', logo: 'logo.png', mapUrl: 'https://map.fl-technologies-data.com/tar1090/?lat=30.4727&lon=-87.1866&zoom=9' },
+        };
+
         // Matches the collection naming convention used in dashboard.html / flighthistory.html
-        const AIRPORT_COLLECTIONS = { pou: 'flights_pou', pns: 'flights_pns' };
+        const AIRPORT_COLLECTIONS = { pou: 'flights_pou', pns: 'flights_pns', owd: 'flights' };   // [NATIONAL/REGIONAL] owd added
         function getCollectionName(airport) {
             return AIRPORT_COLLECTIONS[airport] || 'flights_' + airport;
         }
@@ -272,23 +280,25 @@
             loadSnapshot(code);
         }
 
-        async function loadSnapshot(airport) {
-            const collectionName = getCollectionName(airport);
-            const col = collection(db, collectionName);
+        // [NATIONAL/REGIONAL] Counts each airport in the selection and sums them. A single airport works as before.
+        async function loadSnapshot(code) {
+            const perAirport = await Promise.all(airportsFor(code).map(async airport => {
+                const col = collection(db, getCollectionName(airport));
+                const snaps = await Promise.all([
+                    getCountFromServer(col),
+                    getCountFromServer(query(col, where('event', '==', 'Takeoff'))),
+                    getCountFromServer(query(col, where('event', '==', 'Landing'))),
+                    getCountFromServer(query(col, where('event', '==', 'Touch and Go')))
+                ]);
+                return snaps.map(s => s.data().count);
+            }));
 
-            const [totalSnap, takeoffSnap, landingSnap, tngSnap] = await Promise.all([
-                getCountFromServer(col),
-                getCountFromServer(query(col, where('event', '==', 'Takeoff'))),
-                getCountFromServer(query(col, where('event', '==', 'Landing'))),
-                getCountFromServer(query(col, where('event', '==', 'Touch and Go')))
-            ]);
+            if (code !== currentAirport) return;   // admin switched selection while this was loading
 
-            if (airport !== currentAirport) return;   // admin switched airports while this was loading
-
-            document.getElementById('snap-total').textContent    = totalSnap.data().count.toLocaleString();
-            document.getElementById('snap-takeoffs').textContent = takeoffSnap.data().count.toLocaleString();
-            document.getElementById('snap-landings').textContent = landingSnap.data().count.toLocaleString();
-            document.getElementById('snap-tng').textContent      = tngSnap.data().count.toLocaleString();
+            const totals = [0, 0, 0, 0];
+            perAirport.forEach(counts => counts.forEach((n, i) => totals[i] += n));
+            ['snap-total', 'snap-takeoffs', 'snap-landings', 'snap-tng'].forEach((id, i) =>
+                document.getElementById(id).textContent = totals[i].toLocaleString());
         }
 
         function showAuth() {
@@ -301,7 +311,10 @@
         }
 
         function renderAirport(code) {
-            const info = AIRPORT_INFO[code] || { name: code, hero: '', logo: '', mapUrl: 'https://map.fl-technologies-data.com/tar1090/' };
+            // [NATIONAL/REGIONAL] scopes use SCOPE_INFO + a "Combined: ..." subheader
+            const info = SCOPES[code]
+                ? { ...SCOPE_INFO[code], name: SCOPES[code].name, since: 'Combined: ' + airportsFor(code).map(a => a.toUpperCase()).join(', ') }
+                : (AIRPORT_INFO[code] || { name: code, hero: '', logo: '', mapUrl: 'https://map.fl-technologies-data.com/tar1090/' });
             document.getElementById('portal-hero-img').src = info.hero;
             document.getElementById('portal-hero-img').style.display = '';
             document.getElementById('portal-hero-img').alt = info.name + ' photo';
@@ -323,7 +336,10 @@
             if (profile.role === 'admin') {
                 document.getElementById('airport-selector').style.display = 'flex';
                 const select = document.getElementById('airport-select');
-                select.innerHTML = Object.entries(AIRPORT_INFO).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('');
+                // [NATIONAL/REGIONAL] Combined views grouped above the individual airports
+                select.innerHTML =
+                    '<optgroup label="Combined">' + Object.entries(SCOPES).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('') + '</optgroup>' +
+                    '<optgroup label="Airports">' + Object.entries(AIRPORT_INFO).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('') + '</optgroup>';
                 if (AIRPORT_INFO[airport]) select.value = airport; else airport = select.value;
                 select.onchange = () => switchAirport(select.value);
             }
