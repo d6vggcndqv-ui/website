@@ -2845,7 +2845,7 @@
                 const selector = document.getElementById('airport-selector');
                 selector.style.display = 'flex';
                 const select = document.getElementById('airport-select');
-                select.innerHTML = Object.entries(AIRPORT_3D).map(([code, info]) => `<option value="${code}">${info.name}</option>`).join('');
+                select.innerHTML = Object.entries(AIRPORT_3D).filter(([code]) => code !== 'demo_toa').map(([code, info]) => `<option value="${code}">${info.name}</option>`).join('');   // [TOA DEMO] hidden from admin dropdown
                 select.onchange = () => startAirport(select.value);
                 startAirport(select.value);
             } else {
