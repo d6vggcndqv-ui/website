@@ -480,7 +480,7 @@
                 // [NATIONAL/REGIONAL] Combined views grouped above the individual airports; default stays the first airport
                 select.innerHTML =
                     '<optgroup label="Combined">' + Object.entries(SCOPES).map(([k, v]) => `<option value="${k}">${v.name}</option>`).join('') + '</optgroup>' +
-                    '<optgroup label="Airports">' + Object.entries(AIRPORT_LABELS).map(([k,v]) => `<option value="${k}">${v}</option>`).join('') + '</optgroup>';
+                    '<optgroup label="Airports">' + Object.entries(AIRPORT_LABELS).filter(([k]) => k !== 'demo_toa').map(([k,v]) => `<option value="${k}">${v}</option>`).join('') + '</optgroup>';   // [TOA DEMO] hidden from admin dropdown
                 select.value = Object.keys(AIRPORT_LABELS)[0];
                 currentCollection = getCollectionName(select.value);
                 currentAirportKey = select.value;
