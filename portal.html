@@ -363,7 +363,7 @@
             const errEl = document.getElementById('auth-error');
             if (!email) { errEl.style.color = '#dc2626'; errEl.textContent = 'Enter your email above first, then click "Forgot password?"'; return; }
             try {
-                await sendPasswordResetEmail(auth, email, { url: 'https://fl-technologies-data.com/portal.html', handleCodeInApp: false });
+                await sendPasswordResetEmail(auth, email, { url: 'https://fl-technologies.com/portal.html', handleCodeInApp: false });
                 errEl.style.color = '#166534';
                 errEl.textContent = 'Password reset email sent — check your inbox.';
             } catch (e) {
