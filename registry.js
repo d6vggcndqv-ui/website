@@ -136782,6 +136782,7 @@ const aircraftRegistry = {
   "aac850": "C-II",
   "aac869": "A-I",
   "aac872": "A-I",
+  "aac873": "C-II",
   "aac8c5": "A-I",
   "aac8f7": "C-II",
   "aac93b": "A-I",
