@@ -13,6 +13,7 @@
 
 const FEE_TIERS_POU = {
   'P46T':  { tier: 'Light Turboprop',   fee: 35 },
+  'C206':  { tier: 'Light Turboprop',   fee: 35 },
   'C208':  { tier: 'Light Turboprop',   fee: 35 },
   'C425':  { tier: 'Light Turboprop',   fee: 35 },
   'PAY1':  { tier: 'Light Turboprop',   fee: 35 },
