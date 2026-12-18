@@ -2517,3 +2517,54 @@ button[type="submit"]:hover {
     white-space: nowrap;
 }
 /* ══ /[NA ADDRESS] ═══════════════════════════════════════════════════════ */
+
+/* ══ [DEV BANNER] "In development" announcement bar under the navbar ═════════ */
+.dev-banner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding: 11px 20px;
+    background: linear-gradient(90deg, #0a1f44 0%, #0b3a8f 50%, #0a1f44 100%);
+    color: #fff;
+    text-decoration: none;
+    text-align: center;
+    font-size: 0.98rem;
+    font-weight: 500;
+    line-height: 1.35;
+    transition: filter 0.2s ease;
+}
+
+.dev-banner:hover {
+    filter: brightness(1.15);
+}
+
+.dev-banner-tag {
+    flex-shrink: 0;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background-color: #0057ff;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.dev-banner-arrow {
+    display: inline-block;   /* so it can slide on hover */
+    transition: transform 0.2s ease;
+}
+
+.dev-banner:hover .dev-banner-arrow {
+    transform: translateX(4px);
+}
+
+@media (max-width: 768px) {
+    .dev-banner {
+        font-size: 0.88rem;
+        padding: 10px 14px;
+    }
+}
+/* ══ /[DEV BANNER] ════════════════════════════════════════════════════════ */
