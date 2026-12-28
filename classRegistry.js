@@ -145928,6 +145928,7 @@ const classRegistry = {
   "a6d7ef": "Single-Engine",
   "a6d7f0": "Single-Engine",
   "a6d7f3": "Single-Engine",
+  "a6d7f8": "Single-Engine",
   "a6d7fc": "Single-Engine",
   "a6d801": "Single-Engine",
   "a6d806": "Single-Engine",
