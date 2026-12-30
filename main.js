@@ -267,6 +267,16 @@ function applyCameraMediaFlags(slot, ev) {
 const CAMERA_FLAG_GRACE_MINUTES = 10;
 const CAMERA_FLAG_TEXT = "Flagged for review: the camera didn't capture this event. We're looking into why so we can improve the system.";
 
+// [ROTORCRAFT ICON] Rotorcraft aren't tracked by the camera yet, so a missing
+// event shows a grey helicopter instead of the red review flag. Reuses
+// data-camera-flag so the instant tooltip below shows this note on hover/tap.
+const CAMERA_ROTORCRAFT_TEXT = "Rotorcraft not tracked by camera";
+
+function cameraRotorcraftHtml() {
+    return `<span data-camera-flag aria-label="${CAMERA_ROTORCRAFT_TEXT}" style="margin-left:4px;cursor:help;"><svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#8a94a6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M3 4h16"></path><path d="M11 4v3.5"></path><ellipse cx="10" cy="11" rx="5" ry="3.5"></ellipse><path d="M15 10.5h6.5"></path><path d="M21.5 8.5v4"></path><path d="M7.5 14.3v3.7"></path><path d="M12.5 14.3v3.7"></path><path d="M4.5 18h11"></path></svg></span>`;
+}
+// [/ROTORCRAFT ICON]
+
 function cameraFlagHtml() {
     // CHANGED: was title="..." (browser tooltip has a built-in delay); instant tooltip below reads aria-label
     return `<span data-camera-flag aria-label="${CAMERA_FLAG_TEXT}" style="margin-left:4px;cursor:help;"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#bb463e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M4 22V4"></path><path d="M4 4h13l-2.5 4.5L17 13H4"></path></svg></span>`;
@@ -287,7 +297,7 @@ function flagMissingCameraEvent(r, lookupStatus, options) {
 
     const slot = document.querySelector(`[data-camera-slot="${r.docId}"]`);
     if (!slot || slot.innerHTML.trim() !== '') return; // page changed, or slot already filled
-    slot.innerHTML = cameraFlagHtml();
+    slot.innerHTML = r.category === 'Rotorcraft' ? cameraRotorcraftHtml() : cameraFlagHtml(); // [ROTORCRAFT ICON] was: cameraFlagHtml()
 }
 // ── Instant tooltip for the review flag (ADDED) ──────────────
 // The browser's built-in title tooltip waits ~0.5–1s before showing, so the
