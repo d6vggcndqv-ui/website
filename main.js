@@ -297,8 +297,54 @@ function flagMissingCameraEvent(r, lookupStatus, options) {
 
     const slot = document.querySelector(`[data-camera-slot="${r.docId}"]`);
     if (!slot || slot.innerHTML.trim() !== '') return; // page changed, or slot already filled
-    slot.innerHTML = r.category === 'Rotorcraft' ? cameraRotorcraftHtml() : cameraFlagHtml(); // [ROTORCRAFT ICON] was: cameraFlagHtml()
+    slot.innerHTML = cameraMissHtml(r, ts); // [EVALUATION WINDOW] helicopter, moon, or red flag
 }
+
+// ── [EVALUATION WINDOW] Grey moon for misses outside camera evaluation hours (ADDED) ──
+// The camera is evaluated from 1 hour after sunrise to 1 hour before sunset at POU.
+// A miss outside that window shows a grey moon instead of the red review flag.
+
+const CAMERA_LAT = 41.6266; // POU
+const CAMERA_LON = -73.8842;
+const CAMERA_TZ = 'America/New_York';
+const CAMERA_WINDOW_MARGIN_MS = 60 * 60 * 1000; // 1 hour
+
+/** Evaluation window { start, end } (ms) for the airport-local date of a timestamp (standard sunrise equation). */
+function cameraEvaluationWindow(tsMs) {
+    const rad = Math.PI / 180;
+    // Airport-local date, so evening flights (already "tomorrow" in UTC) use the right day
+    const [y, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: CAMERA_TZ, year: 'numeric', month: '2-digit', day: '2-digit' })
+        .format(tsMs).split('-').map(Number);
+    const n = Date.UTC(y, m - 1, d) / 86400000 - 10957 + 0.0008 - CAMERA_LON / 360; // days since J2000
+    const M = (357.5291 + 0.98560028 * n) % 360 * rad;
+    const C = 1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M);
+    const L = (M / rad + C + 282.9372) % 360 * rad;
+    const noon = n + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+    const sinDec = Math.sin(L) * Math.sin(23.4397 * rad);
+    const cosDec = Math.cos(Math.asin(sinDec));
+    const H = Math.acos((Math.sin(-0.833 * rad) - Math.sin(CAMERA_LAT * rad) * sinDec) /
+        (Math.cos(CAMERA_LAT * rad) * cosDec)) / (2 * Math.PI);
+    const toMs = days => (days + 10957.5) * 86400000;
+    return {
+        start: toMs(noon - H) + CAMERA_WINDOW_MARGIN_MS,
+        end:   toMs(noon + H) - CAMERA_WINDOW_MARGIN_MS,
+    };
+}
+
+function cameraOutsideWindowHtml(win) {
+    const fmt = ms => new Date(ms).toLocaleTimeString('en-US', { timeZone: CAMERA_TZ, hour: 'numeric', minute: '2-digit' });
+    const text = `Outside the camera evaluation window (${fmt(win.start)} to ${fmt(win.end)} on this date). Not counted as a miss.`;
+    return `<span data-camera-flag aria-label="${text}" style="margin-left:4px;cursor:help;"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8a94a6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg></span>`;
+}
+
+/** Icon for a missed event: helicopter, moon (outside window), or red flag. */
+function cameraMissHtml(r, tsMs) {
+    if (r.category === 'Rotorcraft') return cameraRotorcraftHtml();
+    const win = cameraEvaluationWindow(tsMs);
+    return tsMs < win.start || tsMs > win.end ? cameraOutsideWindowHtml(win) : cameraFlagHtml();
+}
+// ── [/EVALUATION WINDOW] ──
+
 // ── Instant tooltip for the review flag (ADDED) ──────────────
 // The browser's built-in title tooltip waits ~0.5–1s before showing, so the
 // flag uses this custom tooltip instead: it appears as soon as the mouse is
